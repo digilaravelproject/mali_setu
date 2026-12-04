@@ -52,9 +52,31 @@
         }
     }
 
-    // Caste and Sub-Caste from DB
-    $savedCaste = $pd['caste'] ?? ($pd['religion'][1] ?? '');
-    $savedSubCaste = $pd['sub_caste'] ?? '';
+    // Current profiles store caste/sub-caste directly. Older profiles used the
+    // religion array as [caste, sub-caste], while an intermediate format used
+    // [religion, caste]. Keep all formats editable without losing selections.
+    $legacyReligion = $pd['religion'] ?? [];
+    $legacyReligion = is_array($legacyReligion)
+        ? array_values(array_filter($legacyReligion, fn ($value) => filled($value)))
+        : [];
+    $savedCaste = $pd['caste'] ?? '';
+    $savedSubCaste = $pd['sub_caste'] ?? ($pd['subcaste'] ?? '');
+
+    if (blank($savedCaste) && $legacyReligion) {
+        $savedCaste = strcasecmp((string) ($legacyReligion[0] ?? ''), 'Hindu') === 0
+            ? ($legacyReligion[1] ?? '')
+            : ($legacyReligion[0] ?? '');
+    }
+    if (blank($savedSubCaste) && count($legacyReligion) > 1 && strcasecmp((string) $legacyReligion[0], 'Hindu') !== 0) {
+        $savedSubCaste = $legacyReligion[1];
+    }
+
+    $selectedCaste = old('personal_details.caste', $savedCaste);
+    $selectedSubCaste = old('personal_details.sub_caste', $savedSubCaste);
+    $selectedCasteRecord = $castes->first(fn ($caste) => strcasecmp(trim((string) $caste->name), trim((string) $selectedCaste)) === 0);
+    $selectedSubCastes = $selectedCasteRecord
+        ? $subcastes->where('cast_id', $selectedCasteRecord->id)
+        : collect();
     
     // Star details
     $savedStar = $pd['star'] ?? ($pd['star_details'][0] ?? '');
@@ -160,7 +182,7 @@
                     </div>
                     <div class="col-md-4 mb-3">
                         <label for="gender" class="form-label font-weight-bold small">Gender <span class="required-star">*</span></label>
-                        <select class="form-select" id="gender" name="gender" required>
+                        <select class="form-select" id="gender" name="gender" required readonly>
                             <option value="" disabled>Select Gender</option>
                             @php
                                 $genderVal = ucfirst(strtolower($pd['gender'] ?? $profile->gender ?? ''));
@@ -291,12 +313,24 @@
                         <label for="casteSelect" class="form-label font-weight-bold small">Caste <span class="required-star">*</span><span class="spinner-border text-primary spinner-border-sm caste-loader" id="casteLoader"></span></label>
                         <select name="personal_details[caste]" class="form-select" id="casteSelect" required>
                             <option value="">Select Caste</option>
+                            @foreach($castes as $caste)
+                                <option value="{{ $caste->name }}" data-id="{{ $caste->id }}" {{ strcasecmp(trim((string) $selectedCaste), trim((string) $caste->name)) === 0 ? 'selected' : '' }}>{{ $caste->name }}</option>
+                            @endforeach
+                            @if(filled($selectedCaste) && !$selectedCasteRecord)
+                                <option value="{{ $selectedCaste }}" selected>{{ $selectedCaste }}</option>
+                            @endif
                         </select>
                     </div>
                     <div class="col-md-6 mb-3">
                         <label for="subCasteSelect" class="form-label font-weight-bold small">Sub-Caste <span class="required-star">*</span><span class="spinner-border text-primary spinner-border-sm caste-loader" id="subCasteLoader"></span></label>
-                        <select name="personal_details[sub_caste]" class="form-select" id="subCasteSelect" required disabled>
+                        <select name="personal_details[sub_caste]" class="form-select" id="subCasteSelect" required {{ blank($selectedCaste) ? 'disabled' : '' }}>
                             <option value="">Select Sub-Caste</option>
+                            @foreach($selectedSubCastes as $subCaste)
+                                <option value="{{ $subCaste->name }}" {{ strcasecmp(trim((string) $selectedSubCaste), trim((string) $subCaste->name)) === 0 ? 'selected' : '' }}>{{ $subCaste->name }}</option>
+                            @endforeach
+                            @if(filled($selectedSubCaste) && !$selectedSubCastes->contains(fn ($subCaste) => strcasecmp(trim((string) $selectedSubCaste), trim((string) $subCaste->name)) === 0))
+                                <option value="{{ $selectedSubCaste }}" selected>{{ $selectedSubCaste }}</option>
+                            @endif
                         </select>
                     </div>
                 </div>
@@ -308,10 +342,14 @@
                             <option value="">Select Star</option>
                             @php
                                 $starsList = ['Ashwini', 'Bharani', 'Krittika', 'Rohini', 'Mrigashirsha', 'Ardra', 'Punarvasu', 'Pushya', 'Ashlesha', 'Magha', 'Purva Phalguni', 'Uttara Phalguni', 'Hasta', 'Chitra', 'Swati', 'Vishakha', 'Anuradha', 'Jyeshtha', 'Mula', 'Purva Ashadha', 'Uttara Ashadha', 'Shravana', 'Dhanishta', 'Shatabhisha', 'Purva Bhadrapada', 'Uttara Bhadrapada', 'Revati'];
+                                $selectedStar = old('personal_details.star', $savedStar);
                             @endphp
                             @foreach($starsList as $st)
-                                <option value="{{ $st }}" {{ old('personal_details.star', $savedStar) == $st ? 'selected' : '' }}>{{ $st }}</option>
+                                <option value="{{ $st }}" {{ strcasecmp(trim((string) $selectedStar), $st) === 0 ? 'selected' : '' }}>{{ $st }}</option>
                             @endforeach
+                            @if(filled($selectedStar) && !collect($starsList)->contains(fn ($star) => strcasecmp(trim((string) $selectedStar), $star) === 0))
+                                <option value="{{ $selectedStar }}" selected>{{ $selectedStar }}</option>
+                            @endif
                         </select>
                     </div>
                     <div class="col-md-3 mb-3">
@@ -655,49 +693,6 @@
     const casteLoader = document.getElementById('casteLoader');
     const subCasteLoader = document.getElementById('subCasteLoader');
 
-    const savedCasteName = @json($savedCaste);
-    const savedSubCasteName = @json($savedSubCaste);
-
-    document.addEventListener('DOMContentLoaded', function() {
-        loadCastes();
-    });
-
-    function loadCastes() {
-        casteLoader.style.display = 'inline-block';
-        casteSelect.disabled = true;
-
-        fetch('/api/matrimony/casts')
-            .then(res => res.json())
-            .then(res => {
-                casteLoader.style.display = 'none';
-                casteSelect.disabled = false;
-                
-                if (res.success && res.data && res.data.casts) {
-                    res.data.casts.forEach(cast => {
-                        const opt = document.createElement('option');
-                        opt.value = cast.name;
-                        opt.dataset.id = cast.id;
-                        opt.textContent = cast.name;
-                        
-                        if (savedCasteName && cast.name.toLowerCase() === savedCasteName.toLowerCase()) {
-                            opt.selected = true;
-                        }
-                        casteSelect.appendChild(opt);
-                    });
-
-                    // Trigger subcaste load if caste is preselected
-                    if (casteSelect.value) {
-                        triggerSubCasteLoad();
-                    }
-                }
-            })
-            .catch(err => {
-                casteLoader.style.display = 'none';
-                casteSelect.disabled = false;
-                console.error('Failed to load castes:', err);
-            });
-    }
-
     function triggerSubCasteLoad() {
         const selectedOption = casteSelect.options[casteSelect.selectedIndex];
         const castId = selectedOption.dataset.id;
@@ -720,18 +715,12 @@
                         const opt = document.createElement('option');
                         opt.value = sc.name;
                         opt.textContent = sc.name;
-                        if (savedSubCasteName && sc.name.toLowerCase() === savedSubCasteName.toLowerCase()) {
-                            opt.selected = true;
-                        }
                         subCasteSelect.appendChild(opt);
                     });
                 } else {
                     const opt = document.createElement('option');
                     opt.value = casteSelect.value;
                     opt.textContent = casteSelect.value;
-                    if (savedSubCasteName && casteSelect.value.toLowerCase() === savedSubCasteName.toLowerCase()) {
-                        opt.selected = true;
-                    }
                     subCasteSelect.appendChild(opt);
                 }
             })

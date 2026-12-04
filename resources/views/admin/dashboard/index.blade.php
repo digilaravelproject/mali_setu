@@ -11,6 +11,7 @@
 .birthday-table-scroll thead th{position:sticky;top:0;background:#f8f9fc;z-index:2}
 .birthday-whatsapp{width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#25d366;color:#fff!important;text-decoration:none}
 .birthday-whatsapp:hover{background:#1fb958;color:#fff}
+.birthday-view{width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
 </style>
 @endpush
 
@@ -369,7 +370,7 @@
                     @if($birthdayUsers->isNotEmpty())
                         <div class="table-responsive birthday-table-scroll">
                             <table class="table table-sm table-hover align-middle mb-0">
-                                <thead><tr><th>User</th><th>Type</th><th>Phone</th><th class="text-center">Wish</th></tr></thead>
+                                <thead><tr><th>User</th><th>Type</th><th>Phone</th><th class="text-center">Wish</th><th class="text-center">Action</th></tr></thead>
                                 <tbody>
                                 @foreach($birthdayUsers as $birthdayUser)
                                     <tr>
@@ -377,6 +378,7 @@
                                         <td><span class="badge badge-secondary text-black">{{ ucfirst($birthdayUser->user_type) }}</span></td>
                                         <td class="text-nowrap">{{ $birthdayUser->phone ?: 'N/A' }}</td>
                                         <td class="text-center">@if($birthdayUser->birthday_whatsapp_url)<a class="birthday-whatsapp" href="{{ $birthdayUser->birthday_whatsapp_url }}" target="_blank" rel="noopener noreferrer" title="Send birthday wish to {{ $birthdayUser->name }}"><i class="fab fa-whatsapp"></i><span class="sr-only">Send birthday wish</span></a>@else<span class="text-muted" title="WhatsApp number unavailable"><i class="fab fa-whatsapp"></i></span>@endif</td>
+                                        <td class="text-center"><a class="btn btn-sm btn-outline-primary birthday-view" href="{{ route('admin.users.show', $birthdayUser->id) }}" title="View {{ $birthdayUser->name }} details" aria-label="View {{ $birthdayUser->name }} details"><i class="fas fa-eye"></i></a></td>
                                     </tr>
                                 @endforeach
                                 </tbody>

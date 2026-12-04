@@ -125,6 +125,23 @@
     $lf = $profile->lifestyle_details ?? [];
     $pp = $profile->partner_preferences ?? [];
 
+    // Resolve both current caste fields and legacy religion-array storage.
+    $legacyReligion = $pd['religion'] ?? [];
+    $legacyReligion = is_array($legacyReligion)
+        ? array_values(array_filter($legacyReligion, fn ($value) => filled($value)))
+        : [];
+    $profileCaste = $pd['caste'] ?? '';
+    $profileSubCaste = $pd['sub_caste'] ?? ($pd['subcaste'] ?? '');
+
+    if (blank($profileCaste) && $legacyReligion) {
+        $profileCaste = strcasecmp((string) ($legacyReligion[0] ?? ''), 'Hindu') === 0
+            ? ($legacyReligion[1] ?? '')
+            : ($legacyReligion[0] ?? '');
+    }
+    if (blank($profileSubCaste) && count($legacyReligion) > 1 && strcasecmp((string) $legacyReligion[0], 'Hindu') !== 0) {
+        $profileSubCaste = $legacyReligion[1];
+    }
+
     $normalize = function ($arr) {
         if (!is_array($arr)) return $arr;
         $keys = array_keys($arr);
@@ -295,20 +312,14 @@
                                     </div>
                                     <div class="col-md-4 col-6">
                                         <div class="info-item-box">
-                                            <div class="info-label-premium">Religion</div>
-                                            <div class="info-value-premium">{{ $pd['religion'] ?? 'N/A' }}</div>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-4 col-6">
-                                        <div class="info-item-box">
                                             <div class="info-label-premium">Caste</div>
-                                            <div class="info-value-premium">{{ $pd['caste'] ?? 'N/A' }}</div>
+                                            <div class="info-value-premium">{{ filled($profileCaste) ? $profileCaste : 'N/A' }}</div>
                                         </div>
                                     </div>
                                     <div class="col-md-4 col-6">
                                         <div class="info-item-box">
                                             <div class="info-label-premium">Sub Caste</div>
-                                            <div class="info-value-premium">{{ $pd['sub_caste'] ?? 'N/A' }}</div>
+                                            <div class="info-value-premium">{{ filled($profileSubCaste) ? $profileSubCaste : 'N/A' }}</div>
                                         </div>
                                     </div>
                                     <div class="col-md-4 col-6">
