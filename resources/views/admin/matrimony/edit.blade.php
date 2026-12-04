@@ -182,7 +182,7 @@
                     </div>
                     <div class="col-md-4 mb-3">
                         <label for="gender" class="form-label font-weight-bold small">Gender <span class="required-star">*</span></label>
-                        <select class="form-select" id="gender" name="gender" required readonly>
+                        <select class="form-select" id="gender" name="gender" required disabled>
                             <option value="" disabled>Select Gender</option>
                             @php
                                 $genderVal = ucfirst(strtolower($pd['gender'] ?? $profile->gender ?? ''));
