@@ -20,6 +20,7 @@ class VolunteerController extends Controller
      */
     public function index(Request $request)
     {
+        echo'ghhhhh';die;
         $request->validate(['per_page' => 'nullable|integer|min:1|max:100']);
 
         $volunteers = $this->volunteerDirectoryQuery()
