@@ -20,12 +20,11 @@ class VolunteerController extends Controller
      */
     public function index(Request $request)
     {
-        echo'ghhhhh';die;
         $request->validate(['per_page' => 'nullable|integer|min:1|max:100']);
 
         $volunteers = $this->volunteerDirectoryQuery()
             ->latest('users.id')
-            ->where('status', 'active')
+            ->where('users.status', 'active')
             ->paginate($request->integer('per_page', 20))
             ->through(fn (User $user) => $this->volunteerData($user));
 
