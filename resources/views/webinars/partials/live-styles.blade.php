@@ -1,5 +1,9 @@
 <style>
     .meet-shell { --meet-bg:#202124; --meet-panel:#fff; --meet-muted:#9aa0a6; min-height:calc(100vh - 150px); }
+    .meet-shell:fullscreen { width:100vw;height:100vh;min-height:100vh;padding:16px;background:#fff;overflow:auto; }
+    .meet-shell:fullscreen .meet-workspace { min-height:calc(100vh - 170px); }
+    .meet-shell:fullscreen .meet-grid { height:calc(100vh - 170px); }
+    .meet-shell:fullscreen .meet-stage-wrap { border-radius:12px; }
     .meet-heading { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
     .meet-heading h4 { color:#202124; font-weight:600; }.meet-heading small{color:#6b7280}
     .live-dot { background:#d93025;color:#fff;border-radius:999px;padding:.35rem .7rem;font-size:.72rem;font-weight:700;letter-spacing:.06em; }

@@ -21,6 +21,15 @@ class PaymentManagementController extends Controller
      */
     public function index(Request $request)
     {
+        $request->validate([
+            'date_from' => 'nullable|date',
+            'date_to' => array_values(array_filter([
+                'nullable',
+                'date',
+                $request->filled('date_from') ? 'after_or_equal:date_from' : null,
+            ])),
+        ]);
+
         $query = Payment::with(['user.business', 'user.matrimonyProfile']);
         
         // Filter by payment status

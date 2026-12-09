@@ -23,7 +23,14 @@
 
     <div class="meet-heading mb-3">
         <div><h4 class="mb-1">{{ $webinar->title }}</h4><small>{{ $isHost ? 'Host controls enabled' : 'Live webinar meeting' }}</small></div>
-        <button id="chatToggleTop" class="btn btn-dark rounded-pill" type="button"><i class="fas fa-message me-2"></i>Chat <span id="chatBadge" class="badge bg-danger d-none">0</span></button>
+        <div class="d-flex align-items-center gap-2">
+            @if($isHost)
+            <button id="fullscreenButton" class="btn btn-outline-dark rounded-pill" type="button" title="Show only the webinar">
+                <i class="fas fa-expand me-2"></i><span>Full screen</span>
+            </button>
+            @endif
+            <button id="chatToggleTop" class="btn btn-dark rounded-pill" type="button"><i class="fas fa-message me-2"></i>Chat <span id="chatBadge" class="badge bg-danger d-none">0</span></button>
+        </div>
     </div>
 
     <div class="meet-workspace">
@@ -70,6 +77,32 @@
     <div id="meetingToast" class="meeting-toast d-none"></div>
     <div id="agoraError" class="alert alert-warning mt-3 d-none" role="alert"></div>
 </div>
+@if($isHost)
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const shell = document.querySelector('.meet-shell');
+    const button = document.getElementById('fullscreenButton');
+    if (!shell || !button || !shell.requestFullscreen) {
+        button?.classList.add('d-none');
+        return;
+    }
+
+    const render = () => {
+        const active = document.fullscreenElement === shell;
+        button.querySelector('i').className = `fas fa-${active ? 'compress' : 'expand'} me-2`;
+        button.querySelector('span').textContent = active ? 'Exit full screen' : 'Full screen';
+    };
+    button.addEventListener('click', async () => {
+        if (document.fullscreenElement === shell) {
+            await document.exitFullscreen();
+        } else {
+            await shell.requestFullscreen();
+        }
+    });
+    document.addEventListener('fullscreenchange', render);
+});
+</script>
+@endif
 @endsection
 
 @section('scripts')

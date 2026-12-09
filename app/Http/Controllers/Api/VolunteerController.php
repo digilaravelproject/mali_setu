@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\VolunteerApplication;
 use App\Models\VolunteerOpportunity;
 use App\Models\VolunteerProfile;
+use App\Models\User;
 use App\Services\ReferralService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -14,6 +15,117 @@ use Illuminate\Support\Facades\Validator;
 
 class VolunteerController extends Controller
 {
+    /**
+     * List volunteers with their profile, allocated location and referral count.
+     */
+    public function index(Request $request)
+    {
+        $request->validate(['per_page' => 'nullable|integer|min:1|max:100']);
+
+        $volunteers = $this->volunteerDirectoryQuery()
+            ->latest('users.id')
+            ->paginate($request->integer('per_page', 20))
+            ->through(fn (User $user) => $this->volunteerData($user));
+
+        return response()->json(['success' => true, 'data' => $volunteers]);
+    }
+
+    /**
+     * Search volunteers. Every location filter is optional and accepts either
+     * its numeric id (state_id, district_id, taluka_id, city_id) or a name.
+     */
+    public function search(Request $request)
+    {
+        $data = $request->validate([
+            'query' => 'nullable|string|max:255',
+            'state' => 'nullable|string|max:120', 'state_id' => 'nullable|integer|exists:states,id',
+            'district' => 'nullable|string|max:120', 'district_id' => 'nullable|integer|exists:districts,id',
+            'taluka' => 'nullable|string|max:120', 'taluke' => 'nullable|string|max:120',
+            'taluka_id' => 'nullable|integer|exists:talukas,id', 'taluke_id' => 'nullable|integer|exists:talukas,id',
+            'city' => 'nullable|string|max:120', 'city_id' => 'nullable|integer|exists:localities,id',
+            'per_page' => 'nullable|integer|min:1|max:100',
+        ]);
+        $data['taluka_id'] ??= $data['taluke_id'] ?? null;
+
+        $query = $this->volunteerDirectoryQuery();
+        if (filled($data['query'] ?? null)) {
+            $term = trim($data['query']);
+            $query->where(function ($builder) use ($term) {
+                $builder->where('name', 'like', "%{$term}%")
+                    ->orWhere('email', 'like', "%{$term}%")
+                    ->orWhere('phone', 'like', "%{$term}%")
+                    ->orWhere('reffral_code', 'like', "%{$term}%")
+                    ->orWhereHas('volunteer', fn ($profile) => $profile
+                        ->where('skills', 'like', "%{$term}%")
+                        ->orWhere('bio', 'like', "%{$term}%"));
+            });
+        }
+
+        $locationFilters = [
+            'state' => ['id' => 'state_id', 'relation' => 'state', 'name' => $data['state'] ?? null],
+            'district' => ['id' => 'district_id', 'relation' => 'district', 'name' => $data['district'] ?? null],
+            'taluka' => ['id' => 'taluka_id', 'relation' => 'taluka', 'name' => $data['taluka'] ?? ($data['taluke'] ?? null)],
+            'city' => ['id' => 'locality_id', 'relation' => 'locality', 'name' => $data['city'] ?? null],
+        ];
+        foreach ($locationFilters as $key => $filter) {
+            $requestedId = $data[$key.'_id'] ?? null;
+            if ($requestedId) {
+                $query->whereHas('volunteerReferralProfile', fn ($profile) => $profile->where($filter['id'], $requestedId));
+            } elseif (filled($filter['name'])) {
+                $query->whereHas('volunteerReferralProfile.'.$filter['relation'], fn ($location) => $location->where('name', 'like', '%'.trim($filter['name']).'%'));
+            }
+        }
+
+        $volunteers = $query->latest('users.id')
+            ->paginate($request->integer('per_page', 20))
+            ->through(fn (User $user) => $this->volunteerData($user));
+
+        return response()->json(['success' => true, 'data' => $volunteers]);
+    }
+
+    public function show(int $id)
+    {
+        $user = $this->volunteerDirectoryQuery()->find($id);
+        if (! $user) {
+            return response()->json(['success' => false, 'message' => 'Volunteer not found'], 404);
+        }
+
+        return response()->json(['success' => true, 'data' => $this->volunteerData($user)]);
+    }
+
+    private function volunteerDirectoryQuery()
+    {
+        return User::query()
+            ->whereHas('volunteer')
+            ->with(['volunteer', 'volunteerReferralProfile.state', 'volunteerReferralProfile.district', 'volunteerReferralProfile.taluka', 'volunteerReferralProfile.locality'])
+            ->withCount('referralsMade');
+    }
+
+    private function volunteerData(User $user): array
+    {
+        $location = $user->volunteerReferralProfile;
+
+        return [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'phone' => $user->phone,
+            'photo' => $user->photo ? asset('storage/'.$user->photo) : null,
+            'status' => $user->volunteer?->status ?? $user->status,
+            'referral_code' => $user->reffral_code,
+            'referral_count' => (int) $user->referrals_made_count,
+            'occupation' => $user->occupation,
+            'designation' => $user->designation,
+            'volunteer_profile' => $user->volunteer,
+            'location' => [
+                'state' => $location?->state?->only(['id', 'name']),
+                'district' => $location?->district?->only(['id', 'name']),
+                'taluka' => $location?->taluka?->only(['id', 'name']),
+                'city' => $location?->locality?->only(['id', 'name', 'type']),
+            ],
+        ];
+    }
+
     public function convert(Request $request, ReferralService $referrals)
     {
         $user = $request->user();

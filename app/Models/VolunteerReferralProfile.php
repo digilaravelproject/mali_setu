@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class VolunteerReferralProfile extends Model
 {
-    protected $fillable = ['user_id', 'commission_points', 'commission_mode', 'role_commission_points', 'district_id', 'taluka_id', 'locality_id', 'is_active'];
+    protected $fillable = ['user_id', 'commission_points', 'commission_mode', 'role_commission_points', 'state_id', 'district_id', 'taluka_id', 'locality_id', 'is_active'];
 
     protected $casts = ['commission_points' => 'integer', 'role_commission_points' => 'array', 'is_active' => 'boolean'];
 
@@ -29,6 +29,11 @@ class VolunteerReferralProfile extends Model
     public function district()
     {
         return $this->belongsTo(District::class);
+    }
+
+    public function state()
+    {
+        return $this->belongsTo(State::class);
     }
 
     public function taluka()

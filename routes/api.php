@@ -111,9 +111,15 @@ Route::prefix('matrimony')->group(function () {
 
 // Public volunteer routes (for browsing)
 Route::prefix('volunteer')->group(function () {
+    Route::get('/directory', [VolunteerController::class, 'index']);
+    Route::get('/directory/search', [VolunteerController::class, 'search']);
+    Route::get('/directory/{id}', [VolunteerController::class, 'show'])->whereNumber('id');
     Route::get('/opportunities', [VolunteerController::class, 'getOpportunities']);
     Route::get('/opportunity/{id}', [VolunteerController::class, 'getOpportunity']);
 });
+Route::get('volunteers', [VolunteerController::class, 'index']);
+Route::get('volunteers/search', [VolunteerController::class, 'search']);
+Route::get('volunteers/{id}', [VolunteerController::class, 'show'])->whereNumber('id');
 
 // Referral code lookup and share endpoints do not expose referred-user PII.
 Route::get('referrals/{code}/volunteer', [ReferralController::class, 'volunteer']);

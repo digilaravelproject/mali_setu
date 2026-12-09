@@ -8,6 +8,7 @@ use App\Mail\VolunteerCreatedMail;
 use App\Models\District;
 use App\Models\Locality;
 use App\Models\Referral;
+use App\Models\State;
 use App\Models\Taluka;
 use App\Models\User;
 use App\Models\VolunteerProfile;
@@ -33,7 +34,7 @@ class VolunteerManagementController extends Controller
     {
         $query = User::query()
             ->whereIn('user_type', ['general', 'matrimony', 'business', 'volunteer'])
-            ->with(['volunteer', 'volunteerReferralProfile.district', 'volunteerReferralProfile.taluka', 'volunteerReferralProfile.locality'])
+            ->with(['volunteer', 'volunteerReferralProfile.state', 'volunteerReferralProfile.district', 'volunteerReferralProfile.taluka', 'volunteerReferralProfile.locality'])
             ->withCount('referralsMade');
 
         if ($request->get('user_type') === 'volunteer') {
@@ -54,7 +55,7 @@ class VolunteerManagementController extends Controller
                 ->orWhere('phone', 'like', "%{$term}%")
                 ->orWhere('reffral_code', 'like', "%{$term}%"));
         }
-        foreach (['district_id', 'taluka_id', 'locality_id'] as $field) {
+        foreach (['state_id', 'district_id', 'taluka_id', 'locality_id'] as $field) {
             if ($request->filled($field)) {
                 $query->whereHas('volunteerReferralProfile', fn ($q) => $q->where($field, $request->integer($field)));
             }
@@ -76,6 +77,7 @@ class VolunteerManagementController extends Controller
         return view('admin.volunteers.index', [
             'volunteers' => $volunteers,
             'counts' => $counts,
+            'states' => State::where('is_active', true)->orderBy('name')->get(),
             'districts' => District::where('is_active', true)->orderBy('name')->get(),
             'talukas' => Taluka::where('is_active', true)->orderBy('name')->get(),
             'localities' => Locality::where('is_active', true)->orderBy('name')->get(),
@@ -166,18 +168,31 @@ class VolunteerManagementController extends Controller
     public function allocateLocation(Request $request, User $user, ReferralService $referrals)
     {
         $data = $request->validate([
-            'district_id' => 'required|exists:districts,id',
+            'state_id' => 'nullable|exists:states,id',
+            'district_id' => 'nullable|exists:districts,id',
             'taluka_id' => 'nullable|exists:talukas,id',
             'locality_id' => 'nullable|exists:localities,id',
         ]);
-        if (! empty($data['taluka_id'])) {
-            abort_unless(Taluka::whereKey($data['taluka_id'])->where('district_id', $data['district_id'])->exists(), 422, 'Taluka does not belong to the district.');
+
+        $locality = ! empty($data['locality_id']) ? Locality::with('taluka.district')->findOrFail($data['locality_id']) : null;
+        $taluka = ! empty($data['taluka_id']) ? Taluka::with('district')->findOrFail($data['taluka_id']) : $locality?->taluka;
+        $district = ! empty($data['district_id']) ? District::findOrFail($data['district_id']) : $taluka?->district;
+
+        if ($locality && ! empty($data['taluka_id'])) {
+            abort_unless($locality->taluka_id === (int) $data['taluka_id'], 422, 'City/village does not belong to the taluka.');
         }
-        if (! empty($data['locality_id'])) {
-            abort_unless(! empty($data['taluka_id']) && Locality::whereKey($data['locality_id'])->where('taluka_id', $data['taluka_id'])->exists(), 422, 'City/village does not belong to the taluka.');
+        if ($taluka && ! empty($data['district_id'])) {
+            abort_unless($taluka->district_id === (int) $data['district_id'], 422, 'Taluka does not belong to the district.');
         }
+        if ($district && ! empty($data['state_id'])) {
+            abort_unless($district->state_id === (int) $data['state_id'], 422, 'District does not belong to the state.');
+        }
+
+        $data['taluka_id'] = $taluka?->id;
+        $data['district_id'] = $district?->id;
+        $data['state_id'] = $district?->state_id ?? ($data['state_id'] ?? null);
         $referrals->activateVolunteer($user)->update($data);
-        $talukaName = ! empty($data['taluka_id']) ? Taluka::whereKey($data['taluka_id'])->value('name') : null;
+        $talukaName = $taluka?->name;
         $user->forceFill(['taluka' => $talukaName])->saveQuietly();
         $referrals->refreshCode($user->fresh(), $talukaName);
 

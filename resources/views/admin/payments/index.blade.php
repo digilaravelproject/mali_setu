@@ -13,10 +13,10 @@
                         <?php /*<a href="{{ route('admin.payments.analytics') }}" class="btn btn-info btn-sm">
                             <i class="fas fa-chart-bar"></i> Analytics
                         </a> */?>
-                        <a href="{{ route('admin.payments.export') }}" class="btn btn-success btn-sm">
+                        <a href="{{ route('admin.payments.export', request()->all()) }}" class="btn btn-success btn-sm">
                             <i class="fas fa-download"></i> Export CSV
                         </a>
-                        <a href="{{ route('admin.payments.exportXlsx') }}" class="btn btn-info btn-sm">
+                        <a href="{{ route('admin.payments.exportXlsx', request()->all()) }}" class="btn btn-info btn-sm">
                             <i class="fas fa-file-excel"></i> Export Excel
                         </a>
                         <a href="{{ route('admin.payments.exportPdf', request()->all()) }}" class="btn btn-danger btn-sm">
@@ -92,8 +92,8 @@
                     
                     <!-- Filters -->
                     <form method="GET" class="mb-4">
-                        <div class="row">
-                            <div class="col-md-3">
+                        <div class="row g-2 align-items-end">
+                            <div class="col-md-2">
                                 <select name="status" class="form-select">
                                     <option value="">All Status</option>
                                     <option value="pending" {{ request('status') == 'pending' ? 'selected' : '' }}>Pending</option>
@@ -103,12 +103,20 @@
                                     <option value="cancelled" {{ request('status') == 'cancelled' ? 'selected' : '' }}>Cancelled</option>
                                 </select>
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-md-2">
                                 <select name="payment_method" class="form-select">
                                     <option value="ccavenue" selected>CCAvenue</option>
                                 </select>
                             </div>
-                            <div class="col-md-4">
+                            <div class="col-md-2">
+                                <label for="date_from" class="form-label small mb-1">From date</label>
+                                <input id="date_from" type="date" class="form-control" name="date_from" value="{{ request('date_from') }}" max="{{ request('date_to') }}">
+                            </div>
+                            <div class="col-md-2">
+                                <label for="date_to" class="form-label small mb-1">To date</label>
+                                <input id="date_to" type="date" class="form-control" name="date_to" value="{{ request('date_to') }}" min="{{ request('date_from') }}">
+                            </div>
+                            <div class="col-md-3 d-flex align-items-end">
                                 <div class="input-group">
                                     <input type="text" class="form-control" name="search" 
                                            placeholder="Search by transaction ID, user email..." 
@@ -118,7 +126,7 @@
                                     </button>
                                 </div>
                             </div>
-                            <div class="col-md-2">
+                            <div class="col-md-1 d-flex align-items-end">
                                 <a href="{{ route('admin.payments.index') }}" class="btn btn-secondary w-100">
                                     <i class="fas fa-refresh"></i> Clear
                                 </a>
