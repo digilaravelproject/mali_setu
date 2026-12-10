@@ -48,8 +48,8 @@
                 </div>
             </div>
             <div class="col-md-3 col-sm-6 col-12">
-                <div class="glass-card p-4 h-100 d-flex align-items-center gap-3 hover-scale" style="border-left: 5px solid #16a34a; background: #ffffff;">
-                    <div class="rounded-4 d-flex align-items-center justify-content-center shrink-0" style="width:50px; height:50px; background: rgba(22,163,74,0.08); color: #16a34a; font-size: 20px;">
+                <div class="glass-card p-4 h-100 d-flex align-items-center gap-3 hover-scale" style="border-left: 5px solid #d40071; background: #ffffff;">
+                    <div class="rounded-4 d-flex align-items-center justify-content-center shrink-0" style="width:50px; height:50px; background: rgba(212,0,113,0.08); color: #d40071; font-size: 20px;">
                         <i class="fa-solid fa-screwdriver-wrench"></i>
                     </div>
                     <div>

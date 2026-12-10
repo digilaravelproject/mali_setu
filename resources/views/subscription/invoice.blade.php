@@ -184,7 +184,7 @@
             <h4>Payment Details</h4>
             <p>Date: <span class="val-ref" style="font-family: inherit; font-size: inherit;">{{ $transaction->created_at->format('M d, Y') }}</span></p>
             <p>Razorpay ID: <span class="val-ref">{{ $transaction->razorpay_payment_id ?? $payment->payment_id ?? 'Direct Sync' }}</span></p>
-            <p>Status: <span style="color: #2ec4b6; font-weight: 700;">SUCCESS</span></p>
+            <p>Status: <span style="color: #d40071; font-weight: 700;">SUCCESS</span></p>
         </div>
     </div>
 

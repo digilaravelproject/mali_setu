@@ -161,8 +161,9 @@
             opacity: 1;
         }
     </style>
+    <link href="{{ asset('css/mali-setu-theme.css') }}" rel="stylesheet">
 </head>
-<body>
+<body class="ms-auth-page">
 
 <div class="auth-container">
     <!-- Spinner overlay -->

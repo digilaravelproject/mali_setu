@@ -395,8 +395,8 @@ if (window.matchMedia('(max-width: 767.98px)').matches) {
                     </div>
                 </div>
                 <div class="col-md-3 col-sm-6 col-12">
-                    <div class="glass-card p-4 h-100 d-flex align-items-center gap-3 hover-scale" style="border-left: 5px solid #16a34a; background: #ffffff;">
-                        <div class="rounded-4 d-flex align-items-center justify-content-center shrink-0" style="width:50px; height:50px; background: rgba(22,163,74,0.08); color: #16a34a; font-size: 20px;">
+                    <div class="glass-card p-4 h-100 d-flex align-items-center gap-3 hover-scale" style="border-left: 5px solid #d40071; background: #ffffff;">
+                        <div class="rounded-4 d-flex align-items-center justify-content-center shrink-0" style="width:50px; height:50px; background: rgba(212,0,113,0.08); color: #d40071; font-size: 20px;">
                             <i class="fa-solid fa-screwdriver-wrench"></i>
                         </div>
                         <div>
@@ -556,7 +556,7 @@ if (window.matchMedia('(max-width: 767.98px)').matches) {
                                 'text-warning' => 'rgba(255, 193, 7, 0.06)',
                                 'text-secondary' => 'rgba(108, 117, 125, 0.06)',
                                 'text-primary' => 'rgba(255, 71, 87, 0.06)',
-                                'text-success' => 'rgba(40, 167, 69, 0.06)',
+                                'text-success' => 'rgba(212, 0, 113, 0.06)',
                                 'text-info' => 'rgba(13, 202, 240, 0.06)',
                             ];
                             $matchedBg = $bgMap[$matchedColor] ?? 'rgba(255, 71, 87, 0.06)';
@@ -677,7 +677,7 @@ if (window.matchMedia('(max-width: 767.98px)').matches) {
                                     <i class="fa-solid fa-heart fs-5 text-white"></i>
                                 </div>
                                 @if($user->is_matrimony)
-                                    <span class="quick-badge" style="background-color: #d1fae5; color: #065f46;">Registered</span>
+                                    <span class="quick-badge" style="background-color:#fff0f6;color:#d40071;">Registered</span>
                                 @else
                                     <span class="quick-badge">No Seeker Account</span>
                                 @endif
@@ -700,7 +700,7 @@ if (window.matchMedia('(max-width: 767.98px)').matches) {
                                     <i class="fa-solid fa-briefcase fs-5 text-white"></i>
                                 </div>
                                 @if($user->is_business)
-                                    <span class="quick-badge" style="background-color: #d1fae5; color: #065f46;">Registered</span>
+                                    <span class="quick-badge" style="background-color:#fff0f6;color:#d40071;">Registered</span>
                                 @else
                                     <span class="quick-badge">No Listing</span>
                                 @endif
@@ -738,7 +738,7 @@ if (window.matchMedia('(max-width: 767.98px)').matches) {
                 </div>
 
                 <div class="col-6 col-md-6 col-lg-4">
-                    <div class="quick-access-card"><div><div class="d-flex align-items-center justify-content-between mb-3"><div class="quick-icon-square" style="background-color:#0f8f5f"><i class="fa-solid fa-people-group fs-5 text-white"></i></div>@if($user->volunteer)<span class="quick-badge" style="background-color:#d1fae5;color:#065f46">{{ ucfirst($user->volunteer->status) }}</span>@else<span class="quick-badge">Not Registered</span>@endif</div><h5 class="fw-bold text-dark mt-3 mb-2" style="font-size:1.25rem">Volunteer & Referrals</h5><p class="text-secondary small mb-0" style="line-height:1.6">{{ $user->volunteer ? 'Check your referral code, users, history, network and earned commission points.' : 'Register as a volunteer and receive your referral code after admin activation.' }}</p></div><a href="{{ $user->volunteer ? route('referrals.index') : route('volunteers.index') }}" class="quick-btn mt-4">{{ $user->volunteer ? 'Check Referrals' : 'Register as a Volunteer' }} <i class="fa-solid fa-arrow-right"></i></a></div>
+                    <div class="quick-access-card"><div><div class="d-flex align-items-center justify-content-between mb-3"><div class="quick-icon-square" style="background:var(--ms-brand-gradient)"><i class="fa-solid fa-people-group fs-5 text-white"></i></div>@if($user->volunteer)<span class="quick-badge" style="background-color:#fff0f6;color:#d40071">{{ ucfirst($user->volunteer->status) }}</span>@else<span class="quick-badge">Not Registered</span>@endif</div><h5 class="fw-bold text-dark mt-3 mb-2" style="font-size:1.25rem">Volunteer & Referrals</h5><p class="text-secondary small mb-0" style="line-height:1.6">{{ $user->volunteer ? 'Check your referral code, users, history, network and earned commission points.' : 'Register as a volunteer and receive your referral code after admin activation.' }}</p></div><a href="{{ $user->volunteer ? route('referrals.index') : route('volunteers.index') }}" class="quick-btn mt-4">{{ $user->volunteer ? 'Check Referrals' : 'Register as a Volunteer' }} <i class="fa-solid fa-arrow-right"></i></a></div>
                 </div>
             </div>
 
@@ -1114,7 +1114,7 @@ if (window.matchMedia('(max-width: 767.98px)').matches) {
                                 'text-warning' => 'rgba(255, 193, 7, 0.06)',
                                 'text-secondary' => 'rgba(108, 117, 125, 0.06)',
                                 'text-primary' => 'rgba(255, 71, 87, 0.06)',
-                                'text-success' => 'rgba(40, 167, 69, 0.06)',
+                                'text-success' => 'rgba(212, 0, 113, 0.06)',
                                 'text-info' => 'rgba(13, 202, 240, 0.06)',
                             ];
                             $matchedBg = $bgMap[$matchedColor] ?? 'rgba(255, 71, 87, 0.06)';
@@ -1203,7 +1203,7 @@ if (window.matchMedia('(max-width: 767.98px)').matches) {
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body p-4">
-                <div class="text-success mb-4 d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px; background: rgba(25, 135, 84, 0.1); border-radius: 50%; font-size: 2.2rem;">
+                <div class="text-success mb-4 d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px; background: rgba(212, 0, 113, 0.1); border-radius: 50%; font-size: 2.2rem;">
                     <i class="fa-solid fa-phone text-success"></i>
                 </div>
                 <h3 class="fw-bold text-dark mb-1" id="modal-business-name">Business Name</h3>

@@ -257,8 +257,9 @@
     </style>
     
     @stack('styles')
+    <link href="{{ asset('css/mali-setu-theme.css') }}" rel="stylesheet">
 </head>
-<body>
+<body class="ms-admin-shell">
     <!-- Sidebar -->
     <div class="sidebar" id="sidebar">
         <div class="sidebar-header">

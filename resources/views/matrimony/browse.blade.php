@@ -737,7 +737,7 @@
                                             </form>
                                         @endif
                                         @if($profile->my_connection_status === 'accepted' && isset($profile->my_conversation_id))
-                                            <a href="{{ route('matrimony.chat', $profile->my_conversation_id) }}" class="btn btn-success btn-sm rounded-3 px-2" style="background-color: #2ecc71 !important; border-color: #2ecc71 !important; color: #fff !important;" title="Chat Now">
+                                            <a href="{{ route('matrimony.chat', $profile->my_conversation_id) }}" class="btn btn-success btn-sm rounded-3 px-2" title="Chat Now">
                                                 <i class="fa-solid fa-comments"></i>
                                             </a>
                                         @endif

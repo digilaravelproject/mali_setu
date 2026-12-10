@@ -287,7 +287,7 @@
                                     $cleanPhone = '91' . $cleanPhone;
                                 }
                             @endphp
-                            <a href="https://api.whatsapp.com/send?phone={{ $cleanPhone }}&text=Hello, I found your business {{ rawurlencode($business->business_name) }} on Mali Setu: {{ rawurlencode(url()->current()) }}" target="_blank" class="btn btn-outline-success w-100 py-2.5 rounded-3 fw-bold text-start" style="border-color: #25D366 !important; color: #25D366 !important; transition: all 0.2s;"><i class="fa-brands fa-whatsapp me-2" style="font-size: 1.1rem;"></i> WhatsApp Vendor</a>
+                            <a href="https://api.whatsapp.com/send?phone={{ $cleanPhone }}&text=Hello, I found your business {{ rawurlencode($business->business_name) }} on Mali Setu: {{ rawurlencode(url()->current()) }}" target="_blank" class="btn btn-outline-success w-100 py-2.5 rounded-3 fw-bold text-start" style="transition: all 0.2s;"><i class="fa-brands fa-whatsapp me-2" style="font-size: 1.1rem;"></i> WhatsApp Vendor</a>
                         @endif
                         @if($business->website)
                             <a href="{{ $business->website }}" target="_blank" class="btn btn-outline-secondary w-100 py-2.5 rounded-3 fw-bold text-start"><i class="fa-solid fa-globe me-2"></i> Visit Website</a>

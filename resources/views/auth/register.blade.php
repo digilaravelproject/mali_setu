@@ -201,8 +201,9 @@
             }
         }
     </style>
+    <link href="{{ asset('css/mali-setu-theme.css') }}" rel="stylesheet">
 </head>
-<body>
+<body class="ms-auth-page">
 
 <a href="{{ url('/') }}" class="back-home">
     <i class="fa-solid fa-arrow-left"></i> Home

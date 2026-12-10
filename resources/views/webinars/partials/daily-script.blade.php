@@ -38,7 +38,7 @@
         credentials=await requestJson(options.tokenUrl);
         grid.style.display='block';
         call=window.DailyIframe.createFrame(grid,{showLeaveButton:false,showFullscreenButton:true,iframeStyle:{width:'100%',height:'100%',border:'0',borderRadius:'14px'}});
-        call.on('joined-meeting',()=>{waiting.classList.add('d-none');status.textContent=options.isHost?'You are live':'Connected';status.style.color='#188038';updateButtons();participantCount();startPolling();});
+        call.on('joined-meeting',()=>{waiting.classList.add('d-none');status.textContent=options.isHost?'You are live':'Connected';status.style.color='#d40071';updateButtons();participantCount();startPolling();});
         call.on('participant-joined',participantCount).on('participant-left',participantCount).on('participant-updated',participantCount);
         call.on('left-meeting',()=>{if(!leaving) exit();});
         call.on('error',event=>showError(event?.errorMsg||'Daily.co meeting error.'));

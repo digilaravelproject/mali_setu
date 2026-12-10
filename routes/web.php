@@ -47,15 +47,14 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DonationController;
 use App\Http\Controllers\MatrimonyController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\PublicHomeController;
 use App\Http\Controllers\ReferralController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\VolunteerController;
 use App\Http\Controllers\WebAuthController;
 
 // Public route
-Route::get('/', function () {
-    return view('landing_page');
-});
+Route::get('/', PublicHomeController::class)->name('home');
 
 // Public device-aware app store link.
 Route::get('/app', AppUpdateController::class)->name('app.update');

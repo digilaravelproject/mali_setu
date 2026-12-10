@@ -467,7 +467,7 @@
         }
 
         .badge-verified {
-            background-color: #2ec4b6;
+            background: linear-gradient(135deg, #aa1687, #df0077, #ef1728, #ff8a1f);
             color: #fff;
             font-size: 0.8rem;
             padding: 6px 14px;
@@ -659,6 +659,7 @@
 
     </style>
     @yield('styles')
+    <link href="{{ asset('css/mali-setu-theme.css') }}" rel="stylesheet">
     <!-- CCAvenue Redirect Script Helper -->
     <script>
         function redirectToCCAvenue(data) {
@@ -683,7 +684,7 @@
         }
     </script>
 </head>
-<body>
+<body class="ms-app-shell">
 
 <div class="dashboard-wrapper">
     <!-- Main Content Area -->
@@ -692,7 +693,7 @@
 
         <!-- Toast / Alerts Display -->
         @if(session('success'))
-            <div class="alert alert-success border-0 rounded-4 shadow-sm p-3 mb-4 d-flex align-items-center justify-content-between" role="alert" style="background: rgba(46,196,182,0.1); color: #2ec4b6;">
+            <div class="alert alert-success border-0 rounded-4 shadow-sm p-3 mb-4 d-flex align-items-center justify-content-between" role="alert" style="background: rgba(212,0,113,0.1); color: #d40071;">
                 <div class="d-flex align-items-center gap-2">
                     <i class="fa-solid fa-circle-check fs-5"></i>
                     <span class="small fw-semibold">{{ session('success') }}</span>

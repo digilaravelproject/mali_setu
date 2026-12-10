@@ -468,8 +468,8 @@
                                             </div>
                                         </div>
                                         <div class="col-lg-2 col-md-4 col-sm-6 col-12">
-                                            <div class="glass-card text-center p-3 h-100 d-flex flex-column justify-content-center" style="border-left: 4px solid #10b981; border-radius: 12px; margin-bottom: 0;">
-                                                <div class="mx-auto text-success mb-2" style="width:36px; height:36px; display: flex; align-items: center; justify-content: center; background: rgba(16, 185, 129, 0.1); border-radius: 50%; font-size: 14px;"><i class="fa-solid fa-circle-check"></i></div>
+                                            <div class="glass-card text-center p-3 h-100 d-flex flex-column justify-content-center" style="border-left: 4px solid #d40071; border-radius: 12px; margin-bottom: 0;">
+                                                <div class="mx-auto text-success mb-2" style="width:36px; height:36px; display: flex; align-items: center; justify-content: center; background: rgba(212, 0, 113, 0.1); border-radius: 50%; font-size: 14px;"><i class="fa-solid fa-circle-check"></i></div>
                                                 <h6 class="text-secondary fw-semibold mb-1 small" style="font-size: 0.75rem;">Active Jobs</h6>
                                                 <h4 class="fw-bold mb-0 text-dark font-monospace">{{ $jobAnalytics['active_jobs'] }}</h4>
                                             </div>
@@ -496,8 +496,8 @@
                                             </div>
                                         </div>
                                         <div class="col-lg-2 col-md-4 col-sm-6 col-12">
-                                            <div class="glass-card text-center p-3 h-100 d-flex flex-column justify-content-center" style="border-left: 4px solid #14b8a6; border-radius: 12px; margin-bottom: 0;">
-                                                <div class="mx-auto mb-2" style="width:36px; height:36px; display: flex; align-items: center; justify-content: center; background: rgba(20, 184, 166, 0.1); color: #14b8a6; border-radius: 50%; font-size: 14px;"><i class="fa-solid fa-circle-check"></i></div>
+                                            <div class="glass-card text-center p-3 h-100 d-flex flex-column justify-content-center" style="border-left: 4px solid #ef1728; border-radius: 12px; margin-bottom: 0;">
+                                                <div class="mx-auto mb-2" style="width:36px; height:36px; display: flex; align-items: center; justify-content: center; background: rgba(239, 23, 40, 0.1); color: #ef1728; border-radius: 50%; font-size: 14px;"><i class="fa-solid fa-circle-check"></i></div>
                                                 <h6 class="text-secondary fw-semibold mb-1 small" style="font-size: 0.75rem;">Accepted App</h6>
                                                 <h4 class="fw-bold mb-0 text-dark font-monospace">{{ $jobAnalytics['accepted_applications'] }}</h4>
                                             </div>
@@ -528,7 +528,7 @@
                                                     <!-- Legend -->
                                                     <div class="d-flex flex-column gap-2 text-start">
                                                         <div class="d-flex align-items-center gap-2 small">
-                                                            <span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#10b981;"></span>
+                                                            <span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#d40071;"></span>
                                                             <strong class="text-dark">Accepted:</strong>
                                                             <span class="text-secondary">{{ $jobAnalytics['accepted_applications'] }}</span>
                                                         </div>

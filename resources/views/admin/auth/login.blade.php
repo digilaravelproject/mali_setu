@@ -138,8 +138,9 @@
             border-color: var(--primary-color);
         }
     </style>
+    <link href="{{ asset('css/mali-setu-theme.css') }}" rel="stylesheet">
 </head>
-<body>
+<body class="ms-auth-page">
     <div class="login-container">
         <div class="login-header">
             <div class="brand-icon">

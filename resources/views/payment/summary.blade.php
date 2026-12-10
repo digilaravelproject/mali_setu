@@ -14,7 +14,7 @@
             --primary: #84144f;
             --primary-dark: #630837;
             --accent: #aa1262;
-            --success-color: #10b981;
+            --success-color: #d40071;
             --bg-gradient: linear-gradient(135deg, #fdfbf7 0%, #f4f3f0 100%);
         }
 
@@ -68,7 +68,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background: rgba(16, 185, 129, 0.1);
+            background: rgba(212, 0, 113, 0.1);
             border-radius: 50%;
             color: var(--success-color);
             font-size: 2.5rem;
@@ -78,15 +78,15 @@
         @keyframes pulseSuccess {
             0% {
                 transform: scale(1);
-                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4);
+                box-shadow: 0 0 0 0 rgba(212, 0, 113, 0.4);
             }
             70% {
                 transform: scale(1.05);
-                box-shadow: 0 0 0 15px rgba(16, 185, 129, 0);
+                box-shadow: 0 0 0 15px rgba(212, 0, 113, 0);
             }
             100% {
                 transform: scale(1);
-                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+                box-shadow: 0 0 0 0 rgba(212, 0, 113, 0);
             }
         }
 

@@ -41,7 +41,7 @@
         errorBox.textContent = message; errorBox.classList.remove('d-none');
         status.textContent = 'Connection failed'; status.style.color = '#d93025';
     };
-    const setConnected = () => { status.textContent = options.isHost ? 'You are live' : 'Connected'; status.style.color = '#188038'; };
+    const setConnected = () => { status.textContent = options.isHost ? 'You are live' : 'Connected'; status.style.color = '#d40071'; };
     const memberId = uid => String(uid).startsWith('user-') ? Number(String(uid).slice(5)) : null;
     const displayName = uid => String(uid).startsWith('host-') ? 'Host' : `Member ${memberId(uid) || uid}`;
     const updateParticipantCount = () => document.getElementById('participantCount').textContent = (client?.remoteUsers.length || 0) + 1;
