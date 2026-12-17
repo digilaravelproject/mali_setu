@@ -695,7 +695,7 @@
                                     @else
                                         <img src="{{ asset('default-avatar.png') }}" class="profile-photo">
                                     @endif
-                                    <?php echo'<pre>';print_r($profile->personal_details->first_name); die;?>
+                                    <?php echo'<pre>';print_r($profile->personal_details['first_name']); die;?>
                                     <div class="p-3">
                                         <div class="d-flex align-items-start justify-content-between mb-2">
                                             <!-- <h6 class="fw-bold mb-0 text-truncate" style="max-width: 70%;" title="{{ $profile->user->name ?? 'Profile ' . $profile->id }}">{{ $profile->user->name ?? 'Profile ' . $profile->id }}</h6> -->
