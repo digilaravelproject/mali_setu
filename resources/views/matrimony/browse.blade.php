@@ -699,38 +699,38 @@
                                         <div class="d-flex align-items-start justify-content-between mb-2">
                                             <!-- <h6 class="fw-bold mb-0 text-truncate" style="max-width: 70%;" title="{{ $profile->user->name ?? 'Profile ' . $profile->id }}">{{ $profile->user->name ?? 'Profile ' . $profile->id }}</h6> -->
                                             @php
-    $personalDetails = $profile->personal_details;
+                                                $personalDetails = $profile->personal_details;
 
-    // Decode JSON if it is stored as a string
-    if (is_string($personalDetails)) {
-        $personalDetails = json_decode($personalDetails, true) ?? [];
-    }
+                                                // Decode JSON if it is stored as a string
+                                                if (is_string($personalDetails)) {
+                                                    $personalDetails = json_decode($personalDetails, true) ?? [];
+                                                }
 
-    $firstName = $personalDetails['first_name'] ?? '';
-    $middleName = $personalDetails['middle_name'] ?? '';
-    $lastName = $personalDetails['last_name'] ?? '';
-    $gender = strtolower($personalDetails['gender'] ?? '');
+                                                $firstName = $personalDetails['first_name'] ?? '';
+                                                $middleName = $personalDetails['middle_name'] ?? '';
+                                                $lastName = $personalDetails['last_name'] ?? '';
+                                                $gender = strtolower($personalDetails['gender'] ?? '');
 
-    $prefix = match ($gender) {
-        'male' => 'Mr.',
-        'female' => 'Ms.',
-        default => '',
-    };
+                                                $prefix = match ($gender) {
+                                                    'male' => 'Mr.',
+                                                    'female' => 'Ms.',
+                                                    default => '',
+                                                };
 
-    $fullName = trim(implode(' ', array_filter([
-        $firstName,
-        $middleName,
-        $lastName
-    ])));
+                                                $fullName = trim(implode(' ', array_filter([
+                                                    $firstName,
+                                                    $middleName,
+                                                    $lastName
+                                                ])));
 
-    $displayName = trim($prefix . ' ' . ($fullName ?: 'Profile ' . $profile->id));
-@endphp
+                                                $displayName = trim($prefix . ' ' . ($fullName ?: 'Profile ' . $profile->id));
+                                            @endphp
 
-<h6 class="fw-bold mb-0 text-truncate"
-    style="max-width: 70%;"
-    title="{{ $displayName }}">
-    {{ $displayName }}
-</h6>
+                                            <h6 class="fw-bold mb-0 text-truncate"
+                                                style="max-width: 70%;"
+                                                title="{{ $displayName }}">
+                                                {{ $displayName }}
+                                            </h6>
                                             @if($profile->my_connection_status === 'accepted')
                                                 <span class="conn-badge bg-success text-white">Connected</span>
                                             @elseif($profile->my_connection_status === 'pending')
