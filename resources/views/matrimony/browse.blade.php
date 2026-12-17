@@ -698,7 +698,14 @@
 
                                     <div class="p-3">
                                         <div class="d-flex align-items-start justify-content-between mb-2">
-                                            <h6 class="fw-bold mb-0 text-truncate" style="max-width: 70%;" title="{{ $profile->user->name ?? 'Profile ' . $profile->id }}">{{ $profile->user->name ?? 'Profile ' . $profile->id }}</h6>
+                                            <!-- <h6 class="fw-bold mb-0 text-truncate" style="max-width: 70%;" title="{{ $profile->user->name ?? 'Profile ' . $profile->id }}">{{ $profile->user->name ?? 'Profile ' . $profile->id }}</h6> -->
+                                            <h6 class="fw-bold mb-0 text-truncate"
+                                                style="max-width: 70%;"
+                                                title="{{ trim(($profile->first_name ?? '') . ' ' . ($profile->middle_name ?? '') . ' ' . ($profile->last_name ?? '')) ?: 'Profile ' . $profile->id }}">
+
+                                                {{ trim(($profile->first_name ?? '') . ' ' . ($profile->middle_name ?? '') . ' ' . ($profile->last_name ?? '')) ?: 'Profile ' . $profile->id }}
+
+                                            </h6>
                                             @if($profile->my_connection_status === 'accepted')
                                                 <span class="conn-badge bg-success text-white">Connected</span>
                                             @elseif($profile->my_connection_status === 'pending')
