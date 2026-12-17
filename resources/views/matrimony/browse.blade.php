@@ -695,15 +695,14 @@
                                     @else
                                         <img src="{{ asset('default-avatar.png') }}" class="profile-photo">
                                     @endif
-                                    <?php echo'<pre>';print_r($profile->personal_details['first_name']); die;?>
                                     <div class="p-3">
                                         <div class="d-flex align-items-start justify-content-between mb-2">
                                             <!-- <h6 class="fw-bold mb-0 text-truncate" style="max-width: 70%;" title="{{ $profile->user->name ?? 'Profile ' . $profile->id }}">{{ $profile->user->name ?? 'Profile ' . $profile->id }}</h6> -->
                                             <h6 class="fw-bold mb-0 text-truncate"
                                                 style="max-width: 70%;"
-                                                title="{{ trim(($profile->first_name ?? '') . ' ' . ($profile->middle_name ?? '') . ' ' . ($profile->last_name ?? '')) ?: 'Profile ' . $profile->id }}">
+                                                title="{{ trim(($profile->personal_details['first_name'] ?? '') . ' ' . ($profile->personal_details['middle_name'] ?? '') . ' ' . ($profile->personal_details['last_name'] ?? '')) ?: 'Profile ' . $profile->id }}">
 
-                                                {{ trim(($profile->first_name ?? '') . ' ' . ($profile->middle_name ?? '') . ' ' . ($profile->last_name ?? '')) ?: 'Profile ' . $profile->id }}
+                                                {{ trim(($profile->personal_details['first_name'] ?? '') . ' ' . ($profile->personal_details['middle_name'] ?? '') . ' ' . ($profile->personal_details['last_name'] ?? '')) ?: 'Profile ' . $profile->id }}
 
                                             </h6>
                                             @if($profile->my_connection_status === 'accepted')
@@ -716,9 +715,9 @@
                                         </div>
 
                                         <div class="d-flex flex-wrap gap-2 mb-2" style="font-size:0.78rem;color:#6c757d;">
-                                            <span><i class="fa-solid fa-cake-candles text-primary me-1"></i>{{ $profile->age }}y</span>
-                                            <span><i class="fa-solid fa-ruler text-primary me-1"></i>{{ $profile->height ?? 'N/A' }}</span>
-                                            <span class="text-truncate" style="max-width: 100%;"><i class="fa-solid fa-location-dot text-primary me-1"></i>{{ $ld['city'] ?? $ld['state'] ?? 'N/A' }}</span>
+                                            <span><i class="fa-solid fa-cake-candles text-primary me-1"></i>{{ $profile->personal_details['age'] ?? 'N/A' }}</span>
+                                            <span><i class="fa-solid fa-ruler text-primary me-1"></i>{{ $profile->personal_details['height'] ?? 'N/A' }}</span>
+                                            <span class="text-truncate" style="max-width: 100%;"><i class="fa-solid fa-location-dot text-primary me-1"></i>{{ $profile->personal_details['city'] ?? $profile->personal_details['state'] ?? 'N/A' }}</span>
                                         </div>
                                         <div class="d-flex flex-wrap gap-2 mb-2 text-truncate" style="font-size:0.78rem;color:#6c757d;">
                                             <span class="text-truncate" style="max-width: 100%;"><i class="fa-solid fa-graduation-cap text-primary me-1"></i>{{ $ed['highest_qualification'] ?? 'N/A' }}</span>
