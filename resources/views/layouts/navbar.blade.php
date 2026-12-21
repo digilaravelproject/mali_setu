@@ -152,9 +152,9 @@
                         <i class="fa-solid fa-circle-nodes text-primary"></i> My Featured Nodes
                     </button>
                     <div class="dropdown-divider my-1"></div>
-                    <button class="navbar-dropdown-item text-danger" onclick="selectDropdownTab('danger-zone')">
+                    <?php /*<button class="navbar-dropdown-item text-danger" onclick="selectDropdownTab('danger-zone')">
                         <i class="fa-solid fa-triangle-exclamation text-danger"></i> Danger Zone
-                    </button>
+                    </button>*/ ?>
                 @endif
 
                 <form action="{{ route('logout') }}" method="POST" id="logout-form" class="m-0">

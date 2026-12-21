@@ -651,9 +651,9 @@
                         </div>
 
                         {{-- Apply button spanning bottom --}}
-                        <div class="p-3 border-top bg-light">
+                        <?php /*<div class="p-3 border-top bg-light">
                             <button type="submit" class="apply-filter-btn"><i class="fa-solid fa-filter me-2"></i> Apply Filters</button>
-                        </div>
+                        </div>*/?>
 
                     </form>
                 </div>

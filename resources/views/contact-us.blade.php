@@ -111,7 +111,7 @@
 <!-- CONTENT -->
 <div class="container flex-grow-1 d-flex align-items-center">
     <div class="page-card text-start">
-        <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill mb-3 fw-bold text-uppercase"><i class="fa-solid fa-envelope me-1"></i> Support Hub</span>
+        <?php /*<span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill mb-3 fw-bold text-uppercase"><i class="fa-solid fa-envelope me-1"></i> Support Hub</span>*/?>
         <h2 class="fw-extrabold text-dark mb-4">{{ $page->page_name ?? 'Contact Support' }}</h2>
         <hr class="my-4 opacity-10">
         <div class="text-secondary" style="line-height: 1.8;">
