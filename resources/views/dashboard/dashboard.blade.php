@@ -778,87 +778,73 @@ if (window.matchMedia('(max-width: 767.98px)').matches) {
         <div class="tab-panel" id="tab-edit-profile">
             <div class="glass-card">
                 <h4 class="fw-bold mb-2">Edit Profile Settings</h4>
-                <p class="text-secondary small mb-5">Update your contact information, location coordinates, and occupation parameters. Ensure all details are accurate.</p>
+                <p class="text-secondary small mb-5">Update the same personal and address details available in the Mali Setu mobile app.</p>
 
                 <form action="{{ route('dashboard.profile.update') }}" method="POST" enctype="multipart/form-data">
                     @csrf
-                    
-                    <div class="row align-items-center mb-5">
-                        <div class="col-auto">
+                    @php
+                        $profileNameParts = preg_split('/\s+/', trim($user->name ?? ''), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+                        $profileTitles = ['Mr.', 'Mrs.', 'Ms.', 'Dr.'];
+                        $profileTitle = in_array($profileNameParts[0] ?? '', $profileTitles, true) ? array_shift($profileNameParts) : '';
+                        $profileFirstName = $user->first_name ?: (array_shift($profileNameParts) ?? '');
+                        if ($user->first_name && strcasecmp($profileNameParts[0] ?? '', $user->first_name) === 0) {
+                            array_shift($profileNameParts);
+                        }
+                        $profileLastName = count($profileNameParts) ? array_pop($profileNameParts) : '';
+                        $profileMiddleName = implode(' ', $profileNameParts);
+                    @endphp
+
+                    <div class="text-center mb-5">
+                        <div class="d-inline-block position-relative mb-3">
                             @if($user->photo)
-                                <img src="{{ asset('storage/' . $user->photo) }}" alt="Photo" class="profile-photo-circle" style="width: 100px; height: 100px; object-fit: cover;">
+                                <img src="{{ asset('storage/' . trim(explode(',', $user->photo)[0])) }}" alt="Photo" class="profile-photo-circle" style="width: 100px; height: 100px; object-fit: cover;">
                             @else
                                 <img src="{{ asset('default-avatar.png') }}" alt="Photo" class="profile-photo-circle" style="width: 100px; height: 100px; object-fit: cover;">
                             @endif
+                            <label for="profilePhotoInput" class="btn btn-primary rounded-circle position-absolute bottom-0 end-0 d-grid p-0" style="width:36px;height:36px;place-items:center;" title="Update profile photo"><i class="fa-solid fa-camera"></i></label>
+                        </div>
+                        <input type="file" name="photo" id="profilePhotoInput" class="d-none" accept="image/jpeg,image/png,image/webp">
+                        <div class="small text-muted">Click the camera to update your photo</div>
+                    </div>
+
+                    <h5 class="fw-bold text-primary mb-4 border-bottom pb-2"><i class="fa-solid fa-circle-user me-2"></i>Personal Information</h5>
+
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label">Title <span class="text-danger">*</span></label>
+                            <select name="title" class="form-select" required>
+                                <option value="">Select</option>
+                                @foreach($profileTitles as $title)
+                                    <option value="{{ $title }}" @selected(old('title', $profileTitle) === $title)>{{ $title }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">First Name <span class="text-danger">*</span></label>
+                            <input type="text" name="first_name" value="{{ old('first_name', $profileFirstName) }}" class="form-control" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Middle Name</label>
+                            <input type="text" name="middle_name" value="{{ old('middle_name', $profileMiddleName) }}" class="form-control">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Last Name <span class="text-danger">*</span></label>
+                            <input type="text" name="last_name" value="{{ old('last_name', $profileLastName) }}" class="form-control" required>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label small fw-bold">Update Profile Photo</label>
-                            <input type="file" name="photo" id="profilePhotoInput" class="form-control" accept="image/jpeg,image/png,image/webp">
-                            <small class="text-muted">JPEG, PNG or WEBP formats up to 2MB allowed.</small>
+                            <label class="form-label">Email Address <span class="text-danger">*</span></label>
+                            <input type="email" name="email" value="{{ old('email', $user->email) }}" class="form-control bg-light" readonly required>
                         </div>
-                    </div>
-
-                    <h5 class="fw-bold text-primary mb-4 border-bottom pb-2">Personal Parameters</h5>
-                    
-                    <div class="row">
-                        <div class="col-md-6 mb-4">
-                            <label class="form-label">Full Name</label>
-                            <input type="text" name="name" value="{{ old('name', $user->name) }}" class="form-control" required>
+                        <div class="col-md-3">
+                            <label class="form-label">Age <span class="text-danger">*</span></label>
+                            <input type="number" name="age" value="{{ old('age', $user->age) }}" class="form-control" min="18" max="100" required>
                         </div>
-                        <div class="col-md-6 mb-4">
-                            <label class="form-label">Email Address</label>
-                            <input type="email" name="email" value="{{ old('email', $user->email) }}" class="form-control" required>
+                        <div class="col-md-3">
+                            <label class="form-label">Mobile Number <span class="text-danger">*</span></label>
+                            <div class="input-group"><span class="input-group-text">+91</span><input type="tel" name="phone" value="{{ old('phone', $user->phone) }}" class="form-control" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" required></div>
                         </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-md-6 mb-4">
-                            <label class="form-label">Phone Number</label>
-                            <input type="text" name="phone" value="{{ old('phone', $user->phone) }}" class="form-control" required>
-                        </div>
-                        <div class="col-md-3 mb-4">
-                            <label class="form-label">Date of Birth</label>
-                            <input type="date" name="dob" value="{{ old('dob', $user->dob ? \Carbon\Carbon::parse($user->dob)->format('Y-m-d') : '') }}" class="form-control">
-                        </div>
-                        <div class="col-md-3 mb-4">
-                            <label class="form-label">Age</label>
-                            <input type="number" name="age" value="{{ old('age', $user->age) }}" class="form-control" min="18" max="100" readonly>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-md-6 mb-4">
-                            <label class="form-label">Referral Code</label>
-                            <div class="input-group">
-                                <span class="input-group-text bg-light text-primary"><i class="fa-solid fa-lock"></i></span>
-                                <input type="text" value="{{ $user->reffral_code ?: 'Pending assignment' }}" class="form-control bg-light fw-semibold" readonly aria-readonly="true">
-                                @if($user->reffral_code)<button class="btn btn-outline-primary" type="button" onclick="navigator.clipboard.writeText(@js($user->reffral_code))" title="Copy referral code"><i class="fa-regular fa-copy"></i></button>@endif
-                            </div>
-                            <small class="text-muted">Generated as first name + taluka + birth day/month. It cannot be edited directly.</small>
-                        </div>
-                    </div>
-
-                    <h5 class="fw-bold text-primary mb-4 border-bottom pb-2 mt-3">Respected Person Details <span class="text-muted small fw-normal">(Optional)</span></h5>
-
-                    <div class="row">
-                        <div class="col-md-6 mb-4">
-                            <label class="form-label">Respected Person Name</label>
-                            <input type="text" name="respected_person_name" value="{{ old('respected_person_name', $user->respected_person_name) }}" class="form-control" placeholder="Enter respected person's name">
-                        </div>
-                        <div class="col-md-6 mb-4">
-                            <label class="form-label">Respected Person Mobile Number</label>
-                            <div class="input-group">
-                                <span class="input-group-text bg-light fw-bold text-secondary border-end-0">+91</span>
-                                <input type="tel" name="respected_person_mobile_number" value="{{ old('respected_person_mobile_number', $user->respected_person_mobile_number) }}" class="form-control border-start-0" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number">
-                            </div>
-                        </div>
-                    </div>
-
-                    <h5 class="fw-bold text-primary mb-4 border-bottom pb-2 mt-3">Employment Details</h5>
-                    
-                    <div class="row">
-                        <div class="col-md-4 mb-4">
-                            <label class="form-label">Occupation <span class="text-muted small">(Optional)</span></label>
+                        <div class="col-12">
+                            <label class="form-label">Occupation</label>
                             <select name="occupation" class="form-select @error('occupation') is-invalid @enderror">
                                 <option value="" {{ old('occupation', $user->occupation) ? '' : 'selected' }}>Select Occupation</option>
                                 <option value="Service" {{ old('occupation', $user->occupation) == 'Service' ? 'selected' : '' }}>Service</option>
@@ -867,62 +853,44 @@ if (window.matchMedia('(max-width: 767.98px)').matches) {
                                 <option value="Not Working" {{ old('occupation', $user->occupation) == 'Not Working' ? 'selected' : '' }}>Not Working</option>
                             </select>
                         </div>
-                        <div class="col-md-4 mb-4">
-                            <label class="form-label">Company Name</label>
-                            <input type="text" name="company_name" value="{{ old('company_name', $user->company_name) }}" class="form-control">
-                        </div>
-                        <div class="col-md-4 mb-4">
-                            <label class="form-label">Designation</label>
-                            <input type="text" name="designation" value="{{ old('designation', $user->designation) }}" class="form-control">
-                        </div>
                     </div>
 
-                    <h5 class="fw-bold text-primary mb-4 border-bottom pb-2 mt-3">Address & Coordinates</h5>
-                    
-                    <div class="row">
-                        <div class="col-md-8 mb-4">
-                            <label class="form-label">Address</label>
-                            <input type="text" name="address" value="{{ old('address', $user->address) }}" class="form-control" placeholder="House/Flat No, Apartment, Street">
-                        </div>
-                        <div class="col-md-4 mb-4">
-                            <label class="form-label">Pincode (Indian Pincode)</label>
-                            <div class="input-group">
-                                <input type="text" name="pincode" value="{{ old('pincode', $user->pincode) }}" class="form-control" maxlength="6" id="profilePincodeInput">
-                                <button class="btn btn-outline-secondary bg-white border-start-0" type="button" id="get_profile_location_btn" style="border-top-right-radius: 8px; border-bottom-right-radius: 8px;" title="Fetch My Current Coordinates">
-                                    <i class="fa-solid fa-location-dot text-primary"></i>
-                                </button>
-                            </div>
-                            <input type="hidden" name="latitude" id="profileLatitudeInput" value="{{ old('latitude', $user->latitude) }}">
-                            <input type="hidden" name="longitude" id="profileLongitudeInput" value="{{ old('longitude', $user->longitude) }}">
-                        </div>
-                    </div>
+                    <h5 class="fw-bold text-primary mb-4 border-bottom pb-2 mt-5"><i class="fa-solid fa-location-arrow me-2"></i>Address Details</h5>
 
-                    <div class="row">
-                        <div class="col-md-2 mb-4">
-                            <label class="form-label">City</label>
-                            <input type="text" name="city" value="{{ old('city', $user->city) }}" class="form-control">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label">Address <span class="text-danger">*</span></label>
+                            <input type="text" name="address" value="{{ old('address', $user->address) }}" class="form-control" required>
                         </div>
-                        <div class="col-md-2 mb-4">
-                            <label class="form-label">Taluka</label>
-                            <input type="text" name="taluka" value="{{ old('taluka', $user->taluka) }}" class="form-control">
+                        <div class="col-md-6">
+                            <label class="form-label">Pincode <span class="text-danger">*</span></label>
+                            <input type="text" name="pincode" value="{{ old('pincode', $user->pincode) }}" class="form-control" maxlength="6" inputmode="numeric" pattern="[0-9]{6}" id="profilePincodeInput" required>
                         </div>
-                        <div class="col-md-2 mb-4">
-                            <label class="form-label">District</label>
-                            <input type="text" name="district" value="{{ old('district', $user->district) }}" class="form-control">
+                        <div class="col-md-6">
+                            <label class="form-label">Country <span class="text-danger">*</span></label>
+                            <input type="text" name="country" value="{{ old('country', $user->country ?? 'India') }}" class="form-control" required>
                         </div>
-                        <div class="col-md-3 mb-4">
-                            <label class="form-label">State</label>
-                            <input type="text" name="state" value="{{ old('state', $user->state) }}" class="form-control">
+                        <div class="col-md-6">
+                            <label class="form-label">State <span class="text-danger">*</span></label>
+                            <input type="text" name="state" value="{{ old('state', $user->state) }}" class="form-control" required>
                         </div>
-                        <div class="col-md-3 mb-4">
-                            <label class="form-label">Country</label>
-                            <input type="text" name="country" value="{{ old('country', $user->country ?? 'India') }}" class="form-control">
+                        <div class="col-md-6">
+                            <label class="form-label">District <span class="text-danger">*</span></label>
+                            <input type="text" name="district" value="{{ old('district', $user->district) }}" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Taluka <span class="text-danger">*</span></label>
+                            <input type="text" name="taluka" value="{{ old('taluka', $user->taluka) }}" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Village/City <span class="text-danger">*</span></label>
+                            <input type="text" name="village" value="{{ old('village', $user->village ?: $user->city) }}" class="form-control" required>
                         </div>
                     </div>
 
                     <div class="d-grid mt-4">
                         <button type="submit" class="btn btn-primary btn-lg">
-                            Save Profile Modifications <i class="fa-solid fa-floppy-disk ms-2"></i>
+                            Update Profile <i class="fa-solid fa-floppy-disk ms-2"></i>
                         </button>
                     </div>
                 </form>
@@ -1440,7 +1408,6 @@ if (window.matchMedia('(max-width: 767.98px)').matches) {
             pincodeInput.addEventListener('input', function() {
                 const pincode = this.value.trim();
                 const stateInput = document.querySelector('input[name="state"]');
-                const cityInput = document.querySelector('input[name="city"]');
                 const districtInput = document.querySelector('input[name="district"]');
 
                 if (pincode.length !== 6 || !/^\d+$/.test(pincode)) {
@@ -1466,11 +1433,6 @@ if (window.matchMedia('(max-width: 767.98px)').matches) {
                                 stateInput.classList.add('is-valid');
                                 stateInput.classList.remove('is-invalid');
                             }
-                            if (cityInput) {
-                                cityInput.value = city;
-                                cityInput.classList.add('is-valid');
-                                cityInput.classList.remove('is-invalid');
-                            }
                             if (districtInput) {
                                 districtInput.value = city;
                                 districtInput.classList.add('is-valid');
@@ -1485,10 +1447,6 @@ if (window.matchMedia('(max-width: 767.98px)').matches) {
                                 stateInput.value = '';
                                 stateInput.classList.remove('is-valid', 'is-invalid');
                             }
-                            if (cityInput) {
-                                cityInput.value = '';
-                                cityInput.classList.remove('is-valid', 'is-invalid');
-                            }
                             if (districtInput) {
                                 districtInput.value = '';
                                 districtInput.classList.remove('is-valid', 'is-invalid');
@@ -1502,38 +1460,9 @@ if (window.matchMedia('(max-width: 767.98px)').matches) {
                         pincodeInput.classList.remove('is-valid');
                         pincodeInput.classList.add('is-invalid');
                         if (stateInput) stateInput.value = '';
-                        if (cityInput) cityInput.value = '';
                         if (districtInput) districtInput.value = '';
                         alert('Location lookup error: Failed to fetch location details.');
                     });
-            });
-        }
-
-        const getProfileLocBtn = document.getElementById('get_profile_location_btn');
-        if (getProfileLocBtn) {
-            getProfileLocBtn.addEventListener('click', function() {
-                const icon = getProfileLocBtn.querySelector('i');
-                const oldClass = icon.className;
-                icon.className = 'fa-solid fa-spinner fa-spin text-primary';
-                
-                navigator.geolocation.getCurrentPosition(function(position) {
-                    icon.className = 'fa-solid fa-circle-check text-success';
-                    document.getElementById('profileLatitudeInput').value = position.coords.latitude;
-                    document.getElementById('profileLongitudeInput').value = position.coords.longitude;
-                    alert('GPS Coordinates fetched successfully: ' + position.coords.latitude.toFixed(4) + ', ' + position.coords.longitude.toFixed(4));
-                }, function(error) {
-                    icon.className = oldClass;
-                    const pincodeInput = document.querySelector('#profilePincodeInput');
-                    if (pincodeInput) {
-                        pincodeInput.value = '';
-                        pincodeInput.classList.remove('is-valid', 'is-invalid');
-                    }
-                    alert('Geolocation Error: ' + error.message);
-                }, {
-                    enableHighAccuracy: true,
-                    timeout: 10000,
-                    maximumAge: 0
-                });
             });
         }
 
@@ -1551,32 +1480,6 @@ if (window.matchMedia('(max-width: 767.98px)').matches) {
                 }, 1200);
             }
         @endif
-
-        // Auto-calculate Age from DOB in profile form
-        const dobInput = document.querySelector('input[name="dob"]');
-        const ageInput = document.querySelector('input[name="age"]');
-        
-        function calculateAgeFromDob() {
-            if (dobInput && dobInput.value) {
-                const dob = new Date(dobInput.value);
-                const today = new Date();
-                let age = today.getFullYear() - dob.getFullYear();
-                const monthDiff = today.getMonth() - dob.getMonth();
-                if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) {
-                    age--;
-                }
-                if (ageInput) {
-                    ageInput.value = age >= 0 ? age : '';
-                }
-            }
-        }
-        
-        if (dobInput && ageInput) {
-            dobInput.addEventListener('change', calculateAgeFromDob);
-            dobInput.addEventListener('input', calculateAgeFromDob);
-            // Run on load if DOB is already populated
-            calculateAgeFromDob();
-        }
 
         // Profile photo validation
         const photoInput = document.getElementById('profilePhotoInput');

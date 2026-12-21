@@ -213,43 +213,42 @@ class DashboardController extends Controller
         $user = Auth::user();
 
         $request->validate([
-            'name' => 'required|string|max:255',
+            'title' => 'required|string|in:Mr.,Mrs.,Ms.,Dr.',
+            'first_name' => 'required|string|max:100',
+            'middle_name' => 'nullable|string|max:100',
+            'last_name' => 'required|string|max:100',
             'email' => 'required|string|email|max:255|unique:users,email,'.$user->id,
-            'phone' => 'required|string|max:15|unique:users,phone,'.$user->id,
-            'age' => 'nullable|integer|min:18|max:100',
+            'phone' => 'required|digits:10|unique:users,phone,'.$user->id,
+            'age' => 'required|integer|min:18|max:100',
             'occupation' => 'nullable|string|max:255',
-            'company_name' => 'nullable|string|max:255',
-            'dept_name' => 'nullable|string|max:255',
-            'dob' => 'nullable|date',
-            'designation' => 'nullable|string|max:255',
-            'address' => 'nullable|string|max:500',
-            'nearby_location' => 'nullable|string|max:255',
-            'pincode' => 'nullable|digits:6',
-            'road_number' => 'nullable|string|max:50',
-            'state' => 'nullable|string|max:100',
-            'country' => 'nullable|string|max:100',
-            'city' => 'nullable|string|max:100',
-            'sector' => 'nullable|string|max:100',
-            'district' => 'nullable|string|max:100',
-            'taluka' => 'nullable|string|max:100',
-            'village' => 'nullable|string|max:100',
-            'destination' => 'nullable|string|max:255',
+            'address' => 'required|string|max:500',
+            'pincode' => 'required|digits:6',
+            'state' => 'required|string|max:100',
+            'country' => 'required|string|max:100',
+            'district' => 'required|string|max:100',
+            'taluka' => 'required|string|max:100',
+            'village' => 'required|string|max:100',
             'photo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
-            'latitude' => 'nullable|numeric|between:-90,90',
-            'longitude' => 'nullable|numeric|between:-180,180',
-            'respected_person_name' => 'nullable|string|max:255',
-            'respected_person_mobile_number' => 'nullable|digits:10',
         ]);
+
+        $fullName = trim(implode(' ', array_filter([
+            $request->title,
+            $request->first_name,
+            $request->middle_name,
+            $request->last_name,
+        ])));
 
         $data = $request->only([
-            'name', 'email', 'phone', 'age', 'occupation', 'company_name',
-            'dept_name', 'dob', 'designation', 'address', 'nearby_location',
-            'pincode', 'road_number', 'state', 'country', 'city', 'sector', 'district', 'taluka',
-            'village', 'destination', 'latitude', 'longitude',
-            'respected_person_name', 'respected_person_mobile_number',
+            'email', 'phone', 'age', 'occupation', 'address', 'pincode',
+            'state', 'country', 'district', 'taluka', 'village',
         ]);
+        $data['name'] = $fullName;
+        $data['first_name'] = $request->first_name;
+        // The mobile form exposes one Village/City field, so keep both legacy
+        // columns synchronized when the same form is submitted on the web.
+        $data['city'] = $request->village;
 
-        if ($request->filled('name') && $request->name !== $user->name) {
+        if ($fullName !== $user->name) {
             $data['status'] = 'inactive';
         }
 
@@ -274,7 +273,6 @@ class DashboardController extends Controller
             $data['photo'] = $fileName;
         }
 
-        $data['first_name'] = $codes->extractFirstName($data['name']);
         $user->update($data);
         $codes->refresh($user->fresh());
 
