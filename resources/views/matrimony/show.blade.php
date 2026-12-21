@@ -77,7 +77,12 @@
                     <img src="{{ asset('default-avatar.png') }}" class="profile-hero-photo mb-3">
                 @endif
                 <h4 class="fw-bold mb-1">{{ $profile->user->name ?? 'User' }}</h4>
-                <p class="text-muted small mb-2">{{ $profile->age }} yrs@if($hasValue($pd['gender'] ?? null)) • {{ ucfirst($pd['gender']) }}@endif</p>
+                <p class="text-muted small mb-2">
+                    <span>{{ $profile->age }} yrs</span>
+                    @if($hasValue($pd['gender'] ?? null))
+                        <span> • {{ ucfirst($pd['gender']) }}</span>
+                    @endif
+                </p>
                 <div class="mb-3">
                     @if($profile->approval_status === 'approved')
                         <span class="badge bg-success rounded-pill px-3">Verified Profile</span>

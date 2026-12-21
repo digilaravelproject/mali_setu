@@ -81,8 +81,26 @@
         </div>
     @endif
 
-    <!-- Navigation Tabs -->
-    <ul class="nav nav-pills mb-4 gap-2" id="blogTabs" role="tablist">
+    <!-- Category Selector -->
+    <div class="blog-category-picker mb-4">
+        <div class="blog-category-picker-icon"><i class="fa-solid fa-layer-group"></i></div>
+        <div class="flex-grow-1">
+            <label for="blogCategorySelect" class="blog-category-picker-label">Browse by category</label>
+            <select id="blogCategorySelect" class="form-select blog-category-select" aria-label="Select blog category">
+                @if(!$activeCategories->isEmpty())
+                    @foreach($activeCategories as $index => $cat)
+                        <option value="tab-{{ Str::slug($cat->name) }}" {{ $index === 0 ? 'selected' : '' }}>{{ $cat->name }}</option>
+                    @endforeach
+                @else
+                    <option value="explore-tab" selected>Explore Articles</option>
+                @endif
+            </select>
+        </div>
+        <i class="fa-solid fa-chevron-down blog-category-chevron" aria-hidden="true"></i>
+    </div>
+
+    <!-- Hidden Bootstrap tabs retain accessible pane switching -->
+    <ul class="nav nav-pills d-none" id="blogTabs" role="tablist">
         @if(!$activeCategories->isEmpty())
             @foreach($activeCategories as $index => $cat)
                 <li class="nav-item" role="presentation">
@@ -337,39 +355,48 @@
 </div>
 
 <style>
-    #blogTabs {
-        display: flex !important;
-        flex-wrap: wrap !important;
-        overflow: visible !important;
-        justify-content: center !important;
-        padding: 8px 0 16px !important;
-        max-width: 100%;
-        scrollbar-width: none;
+    .blog-category-picker {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 18px;
+        background: linear-gradient(135deg, rgba(132, 20, 79, .08), rgba(255, 255, 255, .96));
+        border: 1px solid rgba(132, 20, 79, .16);
+        border-radius: 18px;
+        box-shadow: 0 10px 30px rgba(132, 20, 79, .08);
     }
-    #blogTabs::-webkit-scrollbar {
-        display: none !important;
+    .blog-category-picker-icon {
+        width: 48px;
+        height: 48px;
+        flex: 0 0 48px;
+        display: grid;
+        place-items: center;
+        color: #fff;
+        background: linear-gradient(135deg, #84144f, #d40071);
+        border-radius: 14px;
+        box-shadow: 0 8px 18px rgba(132, 20, 79, .22);
     }
-    #blogTabs::-webkit-scrollbar-track {
-        background: rgba(0, 0, 0, 0.05) !important;
-        border-radius: 10px !important;
+    .blog-category-picker-label {
+        display: block;
+        margin: 0 0 2px 2px;
+        color: #766974;
+        font-size: .72rem;
+        font-weight: 800;
+        letter-spacing: .08em;
+        text-transform: uppercase;
     }
-    #blogTabs::-webkit-scrollbar-thumb {
-        background: var(--primary) !important;
-        border-radius: 10px !important;
+    .blog-category-select {
+        padding: 0 2.5rem 0 0;
+        color: #2d2430;
+        background-color: transparent;
+        background-image: none;
+        border: 0;
+        box-shadow: none !important;
+        font-size: 1.05rem;
+        font-weight: 800;
+        cursor: pointer;
     }
-    #blogTabs::-webkit-scrollbar-thumb:hover {
-        background: var(--primary-dark, #630837) !important;
-    }
-    #blogTabs .nav-item {
-        flex: 1 1 190px !important;
-        max-width: 320px;
-        white-space: normal !important;
-    }
-    #blogTabs .nav-link {
-        width: 100%;
-        height: 100%;
-        padding: .65rem 1rem !important;
-    }
+    .blog-category-chevron { color: var(--primary); pointer-events: none; }
     .nav-pills .nav-link {
         border: 2px solid var(--primary) !important;
         color: var(--primary) !important;
@@ -448,6 +475,20 @@
 @section('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+    const categorySelect = document.getElementById('blogCategorySelect');
+    if (categorySelect) {
+        categorySelect.addEventListener('change', function() {
+            const tabButton = document.getElementById(this.value);
+            if (tabButton) {
+                bootstrap.Tab.getOrCreateInstance(tabButton).show();
+            }
+            const myBlogsPane = document.getElementById('my-blogs-pane');
+            if (myBlogsPane) {
+                myBlogsPane.classList.remove('show', 'active');
+            }
+        });
+    }
+
     // Like button AJAX handler
     document.querySelectorAll('.btn-like').forEach(button => {
         button.addEventListener('click', function(e) {
@@ -556,6 +597,9 @@ document.addEventListener('DOMContentLoaded', function() {
             if (myBlogsPane) {
                 myBlogsPane.classList.add('show', 'active');
             }
+            if (categorySelect) {
+                categorySelect.selectedIndex = -1;
+            }
             
             // Smoothly scroll down to the content pane
             document.getElementById('blogTabContent').scrollIntoView({ behavior: 'smooth' });
@@ -572,49 +616,6 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // Mouse drag scrolling & dynamic centering for horizontal category tabs
-    const tabEl = document.getElementById('blogTabs');
-    if (tabEl) {
-        let isDown = false;
-        let startX;
-        let scrollLeft;
-
-        tabEl.addEventListener('mousedown', (e) => {
-            isDown = true;
-            startX = e.pageX - tabEl.offsetLeft;
-            scrollLeft = tabEl.scrollLeft;
-            tabEl.style.cursor = 'grabbing';
-        });
-        tabEl.addEventListener('mouseleave', () => {
-            isDown = false;
-            tabEl.style.cursor = 'grab';
-        });
-        tabEl.addEventListener('mouseup', () => {
-            isDown = false;
-            tabEl.style.cursor = 'grab';
-        });
-        tabEl.addEventListener('mousemove', (e) => {
-            if (!isDown) return;
-            e.preventDefault();
-            const x = e.pageX - tabEl.offsetLeft;
-            const walk = (x - startX) * 1.5; // multiplier
-            tabEl.scrollLeft = scrollLeft - walk;
-        });
-        tabEl.style.cursor = 'grab';
-
-        // Dynamically center tabs if they fit within the viewport, otherwise align left
-        const adjustTabsAlignment = () => {
-            if (tabEl.scrollWidth > tabEl.clientWidth) {
-                tabEl.style.setProperty('justify-content', 'flex-start', 'important');
-            } else {
-                tabEl.style.setProperty('justify-content', 'center', 'important');
-            }
-        };
-
-        // Run alignment checks on load and window resize
-        adjustTabsAlignment();
-        window.addEventListener('resize', adjustTabsAlignment);
-    }
 });
 </script>
 @endsection

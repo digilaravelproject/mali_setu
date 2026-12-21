@@ -20,6 +20,13 @@ class UserNotificationController extends Controller
             return back();
         }
 
+        // Blog notifications historically store the public /blogs/{id} path.
+        // Authenticated users should open the dashboard detail route, which also
+        // allows the author to view a post that is no longer publicly listed.
+        if (preg_match('#^/blogs/(\d+)$#', $target, $matches)) {
+            return redirect()->route('blogs.show', ['id' => $matches[1]]);
+        }
+
         // Relative destinations stay inside Mali Setu. Absolute destinations are
         // limited to http(s) URLs created by the notification system.
         if (str_starts_with($target, '/')) {

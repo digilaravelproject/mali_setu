@@ -2,7 +2,9 @@
 
 @section('styles')
 <style>
-    .business-photo-square { width: min(100%, 560px); aspect-ratio: 1 / 1; background: #f8f5f7; }
+    .business-profile-photo { width: 100%; max-width: 460px; aspect-ratio: 1 / 1; background: #f8f5f7; border-radius: 22px; overflow: hidden; }
+    .business-profile-photo .carousel-inner, .business-profile-photo .carousel-item { height: 100%; }
+    .business-profile-summary { min-height: 100%; display: flex; flex-direction: column; justify-content: center; }
 </style>
 @endsection
 
@@ -22,44 +24,39 @@
             @endif
         </div>
 
-        <!-- Cover Photos Showcase -->
-        <div class="glass-card overflow-hidden p-0 border shadow-sm mb-4 bg-white">
+        <!-- Business Profile Summary -->
+        <div class="glass-card border shadow-sm mb-4 bg-white p-4">
             @php
-                $photos = $business->photo ? explode(',', $business->photo) : [];
+                $photos = collect($business->photo ? explode(',', $business->photo) : [])
+                    ->map(fn ($photo) => trim($photo))
+                    ->filter()
+                    ->values();
             @endphp
-            @if(count($photos) > 0)
-                <div id="businessPhotosCarousel" class="carousel slide business-photo-square mx-auto" data-bs-ride="carousel">
-                    <div class="carousel-inner h-100">
-                        @foreach($photos as $index => $photo)
-                            @if(trim($photo))
-                                <div class="carousel-item {{ $index === 0 ? 'active' : '' }} h-100">
-                                    <img src="{{ asset('storage/' . trim($photo)) }}" class="d-block w-100 h-100" style="object-fit: contain; background: #f8f5f7;" alt="{{ $business->business_name }} photo {{ $loop->iteration }}">
-                                </div>
+            <div class="row align-items-center g-4 g-xl-5">
+                <div class="col-lg-5">
+                    @if($photos->isNotEmpty())
+                        <div id="businessPhotosCarousel" class="carousel slide business-profile-photo mx-auto" data-bs-ride="carousel">
+                            <div class="carousel-inner">
+                                @foreach($photos as $photo)
+                                    <div class="carousel-item {{ $loop->first ? 'active' : '' }}">
+                                        <img src="{{ asset('storage/' . $photo) }}" class="d-block w-100 h-100" style="object-fit: contain;" alt="{{ $business->business_name }} photo {{ $loop->iteration }}">
+                                    </div>
+                                @endforeach
+                            </div>
+                            @if($photos->count() > 1)
+                                <button class="carousel-control-prev" type="button" data-bs-target="#businessPhotosCarousel" data-bs-slide="prev"><span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">Previous</span></button>
+                                <button class="carousel-control-next" type="button" data-bs-target="#businessPhotosCarousel" data-bs-slide="next"><span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Next</span></button>
                             @endif
-                        @endforeach
-                    </div>
-                    @if(count($photos) > 1)
-                        <button class="carousel-control-prev" type="button" data-bs-target="#businessPhotosCarousel" data-bs-slide="prev">
-                            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                            <span class="visually-hidden">Previous</span>
-                        </button>
-                        <button class="carousel-control-next" type="button" data-bs-target="#businessPhotosCarousel" data-bs-slide="next">
-                            <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                            <span class="visually-hidden">Next</span>
-                        </button>
+                        </div>
+                    @else
+                        <div class="business-profile-photo mx-auto bg-teal bg-opacity-10 text-teal d-flex flex-column align-items-center justify-content-center">
+                            <i class="fa-solid fa-store fs-1 mb-2"></i>
+                            <h5 class="fw-bold mb-0">Photo Pending</h5>
+                        </div>
                     @endif
                 </div>
-            @else
-                <div class="bg-teal bg-opacity-10 text-teal d-flex flex-column align-items-center justify-content-center" style="height: 240px;">
-                    <i class="fa-solid fa-store fs-1 mb-2"></i>
-                    <h5 class="fw-bold mb-0">Showroom Photos Pending</h5>
-                </div>
-            @endif
-
-            <!-- Business Meta Banner -->
-            <div class="p-4 border-top">
-                <div class="row align-items-start g-3">
-                    <div class="col text-start">
+                <div class="col-lg-7">
+                    <div class="business-profile-summary text-start">
                         <div class="d-flex align-items-center gap-2 flex-wrap mb-2">
                             <span class="badge bg-teal bg-opacity-10 text-teal py-1.5 px-3 rounded-pill fw-semibold">{{ $business->category->name ?? 'Agriculture' }}</span>
                             <span class="badge bg-light text-secondary py-1.5 px-3 rounded-pill border">{{ $business->business_type }}</span>
@@ -67,7 +64,7 @@
                                 <span class="badge bg-success py-1.5 px-3 rounded-pill text-white"><i class="fa-solid fa-circle-check me-1"></i> Verified Partner</span>
                             @endif
                         </div>
-                        <h2 class="fw-bold text-dark mb-2">{{ $business->business_name }}</h2>
+                        <h1 class="fw-bold text-dark mb-3">{{ $business->business_name }}</h1>
                         <div class="d-flex flex-wrap gap-3 align-items-center text-secondary small">
                             <span><i class="fa-solid fa-location-dot me-1 text-primary"></i> {{ $business->address }}, {{ $business->city }}, {{ $business->state }} - {{ $business->pincode }}</span>
                             @if(isset($business->distance))
@@ -77,9 +74,7 @@
                                 <span><i class="fa-solid fa-clock me-1 text-primary"></i> Timings: {{ $business->opening_time }} - {{ $business->closing_time }}</span>
                             @endif
                         </div>
-                    </div>
-                    <div class="col-md-auto text-md-end text-start">
-                        <div class="d-flex align-items-center gap-2">
+                        <div class="d-flex align-items-center gap-2 mt-4">
                             <span class="text-warning fs-4"><i class="fa-solid fa-star"></i></span>
                             <h3 class="fw-bold text-dark mb-0 font-monospace">{{ number_format($avgRating, 1) }}</h3>
                             <span class="text-muted small">({{ $business->reviews->count() }} Reviews)</span>
