@@ -89,7 +89,7 @@
             <select id="blogCategorySelect" class="form-select blog-category-select" aria-label="Select blog category">
                 @if(!$activeCategories->isEmpty())
                     @foreach($activeCategories as $index => $cat)
-                        <option value="tab-{{ Str::slug($cat->name) }}" {{ $index === 0 ? 'selected' : '' }}>  {{ $cat->name }}</option>
+                        <option value="tab-{{ Str::slug($cat->name) }}" {{ $index === 0 ? 'selected' : '' }}>&nbsp;&nbsp;&nbsp;{{ $cat->name }}</option>
                     @endforeach
                 @else
                     <option value="explore-tab" selected>Explore Articles</option>
