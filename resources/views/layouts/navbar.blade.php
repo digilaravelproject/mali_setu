@@ -108,7 +108,7 @@
 
                 <!-- Blog Portal -->
                 <a href="{{ route('blogs.index') }}" class="nav-link-navbar {{ Request::routeIs('blogs.*') ? 'active' : '' }}">
-                    Blog Portal
+                    Blog
                 </a>
 
                 <!-- More Dropdown -->
