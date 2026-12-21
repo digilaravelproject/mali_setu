@@ -159,7 +159,7 @@
 
                 <form action="{{ route('logout') }}" method="POST" id="logout-form" class="m-0">
                     @csrf
-                    <button type="submit" class="dropdown-item-navbar text-danger w-100 border-0 text-start bg-transparent" style="margin-left: 8px !important;">
+                    <button type="submit" class="dropdown-item-navbar text-danger w-100 border-0 text-start bg-transparent" style="font-size: 16px;margin-left: 8px !important;">
                         <i class="fa-solid fa-arrow-right-from-bracket"></i> Sign Out
                     </button>
                 </form>
