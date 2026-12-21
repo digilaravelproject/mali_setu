@@ -1,3 +1,11 @@
+@php
+    $navbarNotifications = \App\Models\Notification::where('user_id', auth()->id())
+        ->latest()
+        ->limit(8)
+        ->get();
+    $navbarUnreadCount = \App\Models\Notification::getUnreadCount(auth()->id());
+@endphp
+
 <!-- Top Navbar -->
 <nav class="dashboard-navbar">
     <div class="d-flex align-items-center">
@@ -125,6 +133,45 @@
                     </div>
                 </div>
             @endif
+
+            <!-- User Notifications -->
+            <div class="nav-item-navbar dropdown-custom">
+                <button class="nav-link-navbar position-relative" type="button" aria-label="Notifications" aria-expanded="false" onclick="toggleNotificationMenu(event, this)">
+                    <i class="fa-regular fa-bell"></i>
+                    <span class="notification-nav-label">Notifications</span>
+                    @if($navbarUnreadCount > 0)
+                        <span class="notification-badge">{{ $navbarUnreadCount > 99 ? '99+' : $navbarUnreadCount }}</span>
+                    @endif
+                </button>
+                <div class="dropdown-menu-navbar notification-menu">
+                    <div class="d-flex align-items-center justify-content-between px-3 py-2 border-bottom">
+                        <strong class="text-dark">Notifications</strong>
+                        @if($navbarUnreadCount > 0)
+                            <form action="{{ route('notifications.read-all') }}" method="POST">
+                                @csrf
+                                <button class="btn btn-link text-primary text-decoration-none p-0 small fw-bold" type="submit">Mark all read</button>
+                            </form>
+                        @endif
+                    </div>
+                    <div style="max-height: 390px; overflow-y: auto;">
+                        @forelse($navbarNotifications as $notification)
+                            <a href="{{ route('notifications.open', $notification) }}" class="dropdown-item-navbar notification-item {{ $notification->is_read ? '' : 'unread' }} py-3">
+                                @unless($notification->is_read)<span class="notification-dot"></span>@endunless
+                                <span class="flex-grow-1">
+                                    <span class="d-block fw-bold text-dark">{{ $notification->title }}</span>
+                                    <span class="d-block text-secondary small mt-1">{{ Str::limit($notification->message, 110) }}</span>
+                                    <span class="d-block text-muted mt-1" style="font-size: .72rem;">{{ $notification->created_at->diffForHumans() }}</span>
+                                </span>
+                            </a>
+                        @empty
+                            <div class="text-center text-muted px-4 py-5">
+                                <i class="fa-regular fa-bell-slash fs-3 mb-2 d-block"></i>
+                                No notifications yet
+                            </div>
+                        @endforelse
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- Right Block (User Profile) -->
@@ -167,3 +214,19 @@
         </div>
     </div>
 </nav>
+<script>
+    function toggleNotificationMenu(event, button) {
+        event.stopPropagation();
+        const menu = button.closest('.dropdown-custom');
+        const willOpen = !menu.classList.contains('open');
+        document.querySelectorAll('.dropdown-custom.open').forEach(item => item.classList.remove('open'));
+        menu.classList.toggle('open', willOpen);
+        button.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    }
+
+    document.addEventListener('click', function (event) {
+        if (!event.target.closest('.dropdown-custom')) {
+            document.querySelectorAll('.dropdown-custom.open').forEach(item => item.classList.remove('open'));
+        }
+    });
+</script>

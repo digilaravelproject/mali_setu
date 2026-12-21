@@ -52,6 +52,7 @@ use App\Http\Controllers\ReferralController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\VolunteerController;
 use App\Http\Controllers\WebAuthController;
+use App\Http\Controllers\UserNotificationController;
 
 // Public route
 Route::get('/', PublicHomeController::class)->name('home');
@@ -103,6 +104,8 @@ Route::middleware(['auth', 'redirect.admin'])->group(function () {
     Route::delete('/dashboard/delete-account', [DashboardController::class, 'deleteAccount'])->name('dashboard.account.delete');
     Route::post('/dashboard/update-location', [DashboardController::class, 'updateLocation'])->name('dashboard.update-location');
     Route::post('/dashboard/convert-to-volunteer', [DashboardController::class, 'convertToVolunteer'])->name('dashboard.volunteer.convert');
+    Route::get('/dashboard/notifications/{notification}', [UserNotificationController::class, 'open'])->name('notifications.open');
+    Route::post('/dashboard/notifications/read-all', [UserNotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
 
     // Dedicated Business Management & Directory Routes (Decoupled & Standard MVC)
     Route::get('/dashboard/business/browse', [BusinessController::class, 'browse'])->name('dashboard.business.browse');

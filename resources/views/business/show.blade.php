@@ -1,5 +1,11 @@
 @extends('layouts.app')
 
+@section('styles')
+<style>
+    .business-photo-square { width: min(100%, 560px); aspect-ratio: 1 / 1; background: #f8f5f7; }
+</style>
+@endsection
+
 @section('content')
 <div class="row g-4 justify-content-center text-start">
     <div class="col-xl-12 col-12">
@@ -22,12 +28,12 @@
                 $photos = $business->photo ? explode(',', $business->photo) : [];
             @endphp
             @if(count($photos) > 0)
-                <div id="businessPhotosCarousel" class="carousel slide" data-bs-ride="carousel">
-                    <div class="carousel-inner" style="height: 380px;">
+                <div id="businessPhotosCarousel" class="carousel slide business-photo-square mx-auto" data-bs-ride="carousel">
+                    <div class="carousel-inner h-100">
                         @foreach($photos as $index => $photo)
                             @if(trim($photo))
                                 <div class="carousel-item {{ $index === 0 ? 'active' : '' }} h-100">
-                                    <img src="{{ asset('storage/' . trim($photo)) }}" class="d-block w-100 h-100" style="object-fit: cover;">
+                                    <img src="{{ asset('storage/' . trim($photo)) }}" class="d-block w-100 h-100" style="object-fit: contain; background: #f8f5f7;" alt="{{ $business->business_name }} photo {{ $loop->iteration }}">
                                 </div>
                             @endif
                         @endforeach

@@ -7,6 +7,9 @@
 .info-value { font-weight: 600; color: #2d3748; }
 .section-title { font-size: 0.9rem; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 1px; border-bottom: 2px solid rgba(132,20,79,0.1); padding-bottom: 8px; margin-bottom: 16px; }
 .photo-grid img { width: 80px; height: 80px; border-radius: 12px; object-fit: cover; cursor: pointer; }
+.profile-action-primary { min-height: 42px; display: flex; align-items: center; justify-content: center; }
+.profile-secondary-actions > * { flex: 1 1 0; }
+.profile-secondary-actions .btn { min-height: 38px; display: flex; align-items: center; justify-content: center; }
 </style>
 
 <div class="py-4">
@@ -57,6 +60,11 @@
         $ld = $normalize($ld);
         $lf = $normalize($lf);
         $pp = $normalize($pp);
+        $hasValue = fn ($value) => !is_null($value) && $value !== '' && $value !== [];
+        $hasFamilyDetails = collect($fd)->except(['no_of_brothers', 'no_of_sisters', 'siblings'])
+            ->contains(fn ($value) => $hasValue($value))
+            || (int) ($fd['no_of_brothers'] ?? 0) > 0
+            || (int) ($fd['no_of_sisters'] ?? 0) > 0;
     @endphp
 
     <div class="row g-4">
@@ -69,7 +77,7 @@
                     <img src="{{ asset('default-avatar.png') }}" class="profile-hero-photo mb-3">
                 @endif
                 <h4 class="fw-bold mb-1">{{ $profile->user->name ?? 'User' }}</h4>
-                <p class="text-muted small mb-2">{{ $profile->age }} yrs • {{ ucfirst($pd['gender'] ?? 'N/A') }}</p>
+                <p class="text-muted small mb-2">{{ $profile->age }} yrs@if($hasValue($pd['gender'] ?? null)) • {{ ucfirst($pd['gender']) }}@endif</p>
                 <div class="mb-3">
                     @if($profile->approval_status === 'approved')
                         <span class="badge bg-success rounded-pill px-3">Verified Profile</span>
@@ -81,16 +89,16 @@
                 {{-- Connection Action --}}
                 @if($profile->user_id !== $user->id)
                     @if($connectionStatus === 'none')
-                        <button class="btn btn-primary w-100 rounded-3 fw-bold mb-2" data-bs-toggle="modal" data-bs-target="#sendRequestModal">
+                        <button class="btn btn-primary w-100 rounded-3 fw-bold mb-2 profile-action-primary" data-bs-toggle="modal" data-bs-target="#sendRequestModal">
                             <i class="fa-solid fa-paper-plane me-1"></i> Send Interest
                         </button>
                     @elseif($connectionStatus === 'pending')
-                        <button class="btn btn-warning w-100 rounded-3 fw-bold mb-2" disabled>
+                        <button class="btn btn-warning w-100 rounded-3 fw-bold mb-2 profile-action-primary" disabled>
                             <i class="fa-solid fa-clock me-1"></i> Request Pending
                         </button>
                     @elseif($connectionStatus === 'accepted')
                         @if($conversation)
-                            <a href="{{ route('matrimony.chat', $conversation->id) }}" class="btn btn-success w-100 rounded-3 fw-bold mb-2">
+                            <a href="{{ route('matrimony.chat', $conversation->id) }}" class="btn btn-success w-100 rounded-3 fw-bold mb-2 profile-action-primary">
                                 <i class="fa-solid fa-comments me-1"></i> Open Chat
                             </a>
                         @endif
@@ -102,39 +110,39 @@
                     @elseif($connectionStatus === 'blocked')
                         <div class="alert alert-dark p-2 rounded-3 small mb-2"><i class="fa-solid fa-user-slash me-1"></i> Status: Blocked</div>
                     @endif
-                    <div class="d-flex gap-2 mt-2">
-                        <form action="{{ route('matrimony.block.toggle') }}" method="POST" class="flex-grow-1">
+                    <div class="d-flex gap-2 mt-2 profile-secondary-actions">
+                        <form action="{{ route('matrimony.block.toggle') }}" method="POST">
                             @csrf
                             <input type="hidden" name="blocked_user_id" value="{{ $profile->user_id }}">
                             <button class="btn btn-outline-secondary w-100 btn-sm"><i class="fa-solid {{ $isBlocked ? 'fa-user-check' : 'fa-user-slash' }} me-1"></i>{{ $isBlocked ? 'Unblock' : 'Block' }}</button>
                         </form>
-                        <button class="btn btn-outline-danger btn-sm flex-grow-1" data-bs-toggle="modal" data-bs-target="#reportUserModal"><i class="fa-solid fa-flag me-1"></i>Report</button>
+                        <button class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#reportUserModal"><i class="fa-solid fa-flag me-1"></i>Report</button>
                     </div>
                 @endif
 
                 {{-- Quick Stats --}}
                 <div class="text-start mt-3 pt-3 border-top">
                     <div class="row g-2">
-                        <div class="col-6 mb-2">
+                        @if($hasValue($profile->height))<div class="col-6 mb-2">
                             <div class="info-label">Height</div>
-                            <div class="info-value small">{{ $profile->height ?? 'N/A' }}</div>
-                        </div>
-                        <div class="col-6 mb-2">
+                            <div class="info-value small">{{ $profile->height }}</div>
+                        </div>@endif
+                        @if($hasValue($profile->weight))<div class="col-6 mb-2">
                             <div class="info-label">Weight</div>
-                            <div class="info-value small">{{ $profile->weight ?? 'N/A' }}</div>
-                        </div>
-                        <div class="col-6 mb-2">
+                            <div class="info-value small">{{ $profile->weight }}</div>
+                        </div>@endif
+                        @if($hasValue($profile->complexion))<div class="col-6 mb-2">
                             <div class="info-label">Complexion</div>
-                            <div class="info-value small">{{ ucfirst($profile->complexion ?? 'N/A') }}</div>
-                        </div>
-                        <div class="col-6 mb-2">
+                            <div class="info-value small">{{ ucfirst($profile->complexion) }}</div>
+                        </div>@endif
+                        @if($hasValue($pd['marital_status'] ?? null))<div class="col-6 mb-2">
                             <div class="info-label">Status</div>
-                            <div class="info-value small">{{ ucwords(str_replace('_', ' ', $pd['marital_status'] ?? 'N/A')) }}</div>
-                        </div>
-                        <div class="col-12">
+                            <div class="info-value small">{{ ucwords(str_replace('_', ' ', $pd['marital_status'])) }}</div>
+                        </div>@endif
+                        @if($hasValue($ld['city'] ?? null) || $hasValue($ld['state'] ?? null))<div class="col-12">
                             <div class="info-label">Location</div>
                             <div class="info-value small">{{ $ld['city'] ?? '' }}{{ !empty($ld['city']) && !empty($ld['state']) ? ', ' : '' }}{{ $ld['state'] ?? '' }}</div>
-                        </div>
+                        </div>@endif
                     </div>
                 </div>
             </div>
@@ -166,54 +174,58 @@
             <div class="glass-card mb-4">
                 <div class="section-title">Personal Information</div>
                 <div class="row g-3">
-                    <div class="col-md-4 col-6"><div class="info-label">Mother Tongue</div><div class="info-value">{{ $pd['mother_tongue'] ?? 'N/A' }}</div></div>
-                    <div class="col-md-4 col-6"><div class="info-label">Religion</div><div class="info-value">{{ $pd['religion'] ?? 'N/A' }}</div></div>
-                    <div class="col-md-4 col-6"><div class="info-label">Caste</div><div class="info-value">{{ $pd['caste'] ?? 'N/A' }}</div></div>
-                    <div class="col-md-4 col-6"><div class="info-label">Sub Caste</div><div class="info-value">{{ $pd['sub_caste'] ?? 'N/A' }}</div></div>
+                    @if($hasValue($pd['mother_tongue'] ?? null))<div class="col-md-4 col-6"><div class="info-label">Mother Tongue</div><div class="info-value">{{ $pd['mother_tongue'] }}</div></div>@endif
+                    @if($hasValue($pd['religion'] ?? null))<div class="col-md-4 col-6"><div class="info-label">Religion</div><div class="info-value">{{ $pd['religion'] }}</div></div>@endif
+                    @if($hasValue($pd['caste'] ?? null))<div class="col-md-4 col-6"><div class="info-label">Caste</div><div class="info-value">{{ $pd['caste'] }}</div></div>@endif
+                    @if($hasValue($pd['sub_caste'] ?? null))<div class="col-md-4 col-6"><div class="info-label">Sub Caste</div><div class="info-value">{{ $pd['sub_caste'] }}</div></div>@endif
                     <div class="col-md-4 col-6"><div class="info-label">Physical Status</div><div class="info-value">{{ ucwords(str_replace('_',' ',$profile->physical_status ?? 'Normal')) }}</div></div>
                     <div class="col-md-4 col-6"><div class="info-label">Profile By</div><div class="info-value">{{ ucfirst($pd['profile_created_by'] ?? 'Self') }}</div></div>
                 </div>
             </div>
 
             {{-- Family Info --}}
-            <div class="glass-card mb-4">
+            @if($hasFamilyDetails)<div class="glass-card mb-4">
                 <div class="section-title">Family Details</div>
                 <div class="row g-3">
-                    <div class="col-md-6 col-6"><div class="info-label">Father</div><div class="info-value">{{ $fd['father_name'] ?? 'N/A' }} ({{ $fd['father_occupation'] ?? '' }})</div></div>
-                    <div class="col-md-6 col-6"><div class="info-label">Mother</div><div class="info-value">{{ $fd['mother_name'] ?? 'N/A' }} ({{ $fd['mother_occupation'] ?? '' }})</div></div>
-                    <div class="col-md-3 col-6"><div class="info-label">Brothers</div><div class="info-value">{{ $fd['no_of_brothers'] ?? 0 }}</div></div>
-                    <div class="col-md-3 col-6"><div class="info-label">Sisters</div><div class="info-value">{{ $fd['no_of_sisters'] ?? 0 }}</div></div>
-                    <div class="col-md-3 col-6"><div class="info-label">Family Type</div><div class="info-value">{{ ucfirst($fd['family_type'] ?? 'N/A') }}</div></div>
-                    <div class="col-md-3 col-6"><div class="info-label">Family Values</div><div class="info-value">{{ ucfirst($fd['family_value'] ?? 'N/A') }}</div></div>
+                    @if($hasValue($fd['father_name'] ?? null) || $hasValue($fd['father_occupation'] ?? null))<div class="col-md-6 col-6"><div class="info-label">Father</div><div class="info-value">{{ collect([$fd['father_name'] ?? null, $fd['father_occupation'] ?? null])->filter()->join(' — ') }}</div></div>@endif
+                    @if($hasValue($fd['mother_name'] ?? null) || $hasValue($fd['mother_occupation'] ?? null))<div class="col-md-6 col-6"><div class="info-label">Mother</div><div class="info-value">{{ collect([$fd['mother_name'] ?? null, $fd['mother_occupation'] ?? null])->filter()->join(' — ') }}</div></div>@endif
+                    @if((int)($fd['no_of_brothers'] ?? 0) > 0)<div class="col-md-3 col-6"><div class="info-label">Brothers</div><div class="info-value">{{ $fd['no_of_brothers'] }}</div></div>@endif
+                    @if((int)($fd['no_of_sisters'] ?? 0) > 0)<div class="col-md-3 col-6"><div class="info-label">Sisters</div><div class="info-value">{{ $fd['no_of_sisters'] }}</div></div>@endif
+                    @if($hasValue($fd['family_type'] ?? null))<div class="col-md-3 col-6"><div class="info-label">Family Type</div><div class="info-value">{{ ucfirst($fd['family_type']) }}</div></div>@endif
+                    @if($hasValue($fd['family_value'] ?? null))<div class="col-md-3 col-6"><div class="info-label">Family Values</div><div class="info-value">{{ ucfirst($fd['family_value']) }}</div></div>@endif
                     @if(!empty($fd['about_family']))
                     <div class="col-12"><div class="info-label">About Family</div><p class="text-secondary small mb-0 mt-1">{{ $fd['about_family'] }}</p></div>
                     @endif
                 </div>
-            </div>
+            </div>@endif
 
             {{-- Education & Career --}}
+            @if(collect($ed)->contains(fn ($value) => $hasValue($value)) || collect($pro)->contains(fn ($value) => $hasValue($value)))
             <div class="glass-card mb-4">
                 <div class="section-title">Education & Career</div>
                 <div class="row g-3">
-                    <div class="col-md-4 col-6"><div class="info-label">Qualification</div><div class="info-value">{{ $ed['highest_qualification'] ?? 'N/A' }}</div></div>
-                    <div class="col-md-4 col-6"><div class="info-label">College</div><div class="info-value">{{ $ed['college_name'] ?? 'N/A' }}</div></div>
-                    <div class="col-md-4 col-6"><div class="info-label">Passing Year</div><div class="info-value">{{ $ed['passing_year'] ?? 'N/A' }}</div></div>
-                    <div class="col-md-4 col-6"><div class="info-label">Occupation</div><div class="info-value">{{ $pro['occupation'] ?? 'N/A' }}</div></div>
-                    <div class="col-md-4 col-6"><div class="info-label">Company</div><div class="info-value">{{ $pro['company_name'] ?? 'N/A' }}</div></div>
-                    <div class="col-md-4 col-6"><div class="info-label">Annual Income</div><div class="info-value">{{ str_replace('_', ' ', strtoupper($pro['annual_income'] ?? 'N/A')) }}</div></div>
+                    @if($hasValue($ed['highest_qualification'] ?? null))<div class="col-md-4 col-6"><div class="info-label">Qualification</div><div class="info-value">{{ $ed['highest_qualification'] }}</div></div>@endif
+                    @if($hasValue($ed['college_name'] ?? null))<div class="col-md-4 col-6"><div class="info-label">College</div><div class="info-value">{{ $ed['college_name'] }}</div></div>@endif
+                    @if($hasValue($ed['passing_year'] ?? null))<div class="col-md-4 col-6"><div class="info-label">Passing Year</div><div class="info-value">{{ $ed['passing_year'] }}</div></div>@endif
+                    @if($hasValue($pro['occupation'] ?? null))<div class="col-md-4 col-6"><div class="info-label">Occupation</div><div class="info-value">{{ $pro['occupation'] }}</div></div>@endif
+                    @if($hasValue($pro['company_name'] ?? null))<div class="col-md-4 col-6"><div class="info-label">Company</div><div class="info-value">{{ $pro['company_name'] }}</div></div>@endif
+                    @if($hasValue($pro['annual_income'] ?? null))<div class="col-md-4 col-6"><div class="info-label">Annual Income</div><div class="info-value">{{ str_replace('_', ' ', strtoupper($pro['annual_income'])) }}</div></div>@endif
                 </div>
             </div>
+            @endif
 
             {{-- Lifestyle --}}
+            @if(collect($lf)->contains(fn ($value) => $hasValue($value)))
             <div class="glass-card mb-4">
                 <div class="section-title">Lifestyle</div>
                 <div class="row g-3">
-                    <div class="col-md-3 col-6"><div class="info-label">Diet</div><div class="info-value">{{ ucfirst($lf['diet'] ?? 'N/A') }}</div></div>
-                    <div class="col-md-3 col-6"><div class="info-label">Smoking</div><div class="info-value">{{ ucfirst($lf['smoking'] ?? 'No') }}</div></div>
-                    <div class="col-md-3 col-6"><div class="info-label">Drinking</div><div class="info-value">{{ ucfirst($lf['drinking'] ?? 'No') }}</div></div>
-                    <div class="col-md-3 col-6"><div class="info-label">Hobbies</div><div class="info-value">{{ $lf['hobbies'] ?? 'N/A' }}</div></div>
+                    @if($hasValue($lf['diet'] ?? null))<div class="col-md-3 col-6"><div class="info-label">Diet</div><div class="info-value">{{ ucfirst($lf['diet']) }}</div></div>@endif
+                    @if($hasValue($lf['smoking'] ?? null))<div class="col-md-3 col-6"><div class="info-label">Smoking</div><div class="info-value">{{ ucfirst($lf['smoking']) }}</div></div>@endif
+                    @if($hasValue($lf['drinking'] ?? null))<div class="col-md-3 col-6"><div class="info-label">Drinking</div><div class="info-value">{{ ucfirst($lf['drinking']) }}</div></div>@endif
+                    @if($hasValue($lf['hobbies'] ?? null))<div class="col-md-3 col-6"><div class="info-label">Hobbies</div><div class="info-value">{{ $lf['hobbies'] }}</div></div>@endif
                 </div>
             </div>
+            @endif
 
             {{-- Partner Preferences --}}
             @if(!empty($pp))

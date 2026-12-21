@@ -565,11 +565,14 @@
                 </div>
 
                 <!-- Terms & Conditions Checkbox -->
-                <div class="mb-4 form-check d-flex align-items-center gap-2 px-4">
-                    <input type="checkbox" name="term_condition" class="form-check-input shadow-none cursor-pointer" id="term_condition" value="1" required>
-                    <label class="form-check-label small text-secondary cursor-pointer" for="term_condition">
-                        I agree to the <a href="{{ url('terms-condition') }}" class="text-primary text-decoration-none fw-bold" target="_blank">Terms of Service</a> & <a href="{{ url('privacy-policy') }}" class="text-primary text-decoration-none fw-bold" target="_blank">Privacy Policy</a>
-                    </label>
+                <div class="mb-4 px-4 terms-field">
+                    <div class="form-check d-flex align-items-start gap-2 p-0 m-0">
+                        <input type="checkbox" name="term_condition" class="form-check-input shadow-none cursor-pointer ms-0" id="term_condition" value="1" required>
+                        <label class="form-check-label small text-secondary cursor-pointer" for="term_condition">
+                            I agree to the <a href="{{ url('terms-condition') }}" class="text-primary text-decoration-none fw-bold" target="_blank">Terms of Service</a> & <a href="{{ url('privacy-policy') }}" class="text-primary text-decoration-none fw-bold" target="_blank">Privacy Policy</a>
+                        </label>
+                    </div>
+                    @error('term_condition')<div class="text-danger small mt-1 fw-bold">{{ $message }}</div>@enderror
                 </div>
 
                 <!-- Submit Button -->
@@ -878,6 +881,9 @@
                     let container = el;
                     if (el.parent('.input-group').length) {
                         container = el.parent('.input-group');
+                    }
+                    if (el.attr('name') === 'term_condition') {
+                        container = el.closest('.form-check');
                     }
 
                     // Append error message below the field if it doesn't already exist

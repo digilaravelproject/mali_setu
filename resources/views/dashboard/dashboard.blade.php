@@ -147,8 +147,8 @@ if (window.matchMedia('(max-width: 767.98px)').matches) {
         text-decoration: none !important;
     }
     .justdial-cat-circle {
-        width: 72px;
-        height: 72px;
+        width: 88px;
+        height: 88px;
         border-radius: 50%;
         background: var(--cat-bg, #ffffff);
         border: 1px solid rgba(0, 0, 0, 0.04);
@@ -169,7 +169,7 @@ if (window.matchMedia('(max-width: 767.98px)').matches) {
         color: #ffffff !important;
     }
     .justdial-cat-icon {
-        font-size: 1.5rem;
+        font-size: 1.8rem;
         transition: color 0.3s ease;
     }
     .justdial-cat-label {
@@ -531,7 +531,7 @@ if (window.matchMedia('(max-width: 767.98px)').matches) {
                     ];
                 @endphp
 
-                <div class="row row-cols-3 row-cols-sm-4 row-cols-md-6 row-cols-lg-6 g-3 pt-2 justify-content-center">
+                <div class="row row-cols-3 row-cols-sm-4 row-cols-md-5 row-cols-lg-5 g-4 pt-2 justify-content-center">
                     @foreach($categories->take(11) as $index => $cat)
                         @php
                             $matchedIcon = 'fa-tags';
@@ -565,7 +565,7 @@ if (window.matchMedia('(max-width: 767.98px)').matches) {
                             <div onclick="selectCategoryOnDashboard({{ $cat->id }})" class="justdial-cat-item">
                                 <div class="justdial-cat-circle" style="--cat-bg: {{ $matchedBg }};">
                                     @if(!empty($cat->photo) && file_exists(public_path('storage/' . $cat->photo)))
-                                        <img src="{{ asset('storage/' . $cat->photo) }}" style="width: 42px; height: 42px; object-fit: contain;">
+                                        <img src="{{ asset('storage/' . $cat->photo) }}" style="width: 56px; height: 56px; object-fit: contain;">
                                     @else
                                         <i class="fa-solid {{ $matchedIcon }} {{ $matchedColor }} justdial-cat-icon"></i>
                                     @endif

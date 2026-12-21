@@ -171,6 +171,29 @@
             font-weight: 600;
         }
 
+        .ms-breadcrumb {
+            margin-bottom: 1rem;
+            padding: 0.65rem 1rem;
+            background: rgba(255, 255, 255, 0.78);
+            border: 1px solid rgba(132, 20, 79, 0.09);
+            border-radius: 12px;
+        }
+        .ms-breadcrumb .breadcrumb { font-size: 0.82rem; }
+        .ms-breadcrumb a { color: var(--primary); font-weight: 700; text-decoration: none; }
+        .ms-breadcrumb .active { color: #7b7280; }
+
+        .notification-menu { min-width: 360px; max-width: min(420px, 92vw); left: auto; right: 0; transform: translateY(10px); }
+        .dropdown-custom:hover .notification-menu { transform: translateY(0); }
+        .dropdown-custom.open .notification-menu { display: flex; opacity: 1; transform: translateY(0); }
+        .notification-item { white-space: normal; align-items: flex-start; }
+        .notification-item.unread { background: rgba(132, 20, 79, 0.06); }
+        .notification-dot { width: 8px; height: 8px; flex: 0 0 8px; margin-top: 7px; border-radius: 50%; background: var(--primary); }
+        .notification-badge { position: absolute; top: 2px; right: 5px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 10px; background: #dc3545; color: #fff; font-size: 0.68rem; line-height: 18px; text-align: center; }
+        @media (min-width: 992px) and (max-width: 1399px) {
+            .notification-nav-label { display: none; }
+            .notification-menu { right: -80px; }
+        }
+
         /* Mobile Bottom Bar Styling */
         .mobile-bottom-bar {
             position: fixed;
@@ -690,6 +713,8 @@
     <!-- Main Content Area -->
     <main class="main-content">
         @include('layouts.navbar')
+
+        @include('layouts.breadcrumbs')
 
         <!-- Toast / Alerts Display -->
         @if(session('success'))
@@ -1226,7 +1251,7 @@
             </div>
             
             <div class="modal-footer border-0 pt-0">
-                <button type="button" class="btn btn-light" id="causes-modal-skip-btn">Just Sign Out</button>
+                <button type="button" class="btn btn-danger px-4 fw-bold" id="causes-modal-skip-btn">Just Sign Out</button>
             </div>
         </div>
     </div>

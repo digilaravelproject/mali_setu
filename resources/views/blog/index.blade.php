@@ -206,14 +206,14 @@
                                                 {{ strip_tags($blog->description) }}
                                             </p>
 
-                                            <div class="mt-auto pt-3 border-top d-flex align-items-center justify-content-between">
+                                            <div class="mt-auto pt-3 border-top d-flex flex-column align-items-stretch gap-2">
                                                 <div class="d-flex align-items-center">
                                                     <div class="avatar-circle-sm bg-primary text-white d-flex align-items-center justify-content-center me-2 fw-bold" style="width:32px; height:32px; border-radius:50%; font-size:0.85rem;">
                                                         {{ strtoupper(substr($blog->user->name ?? 'U', 0, 1)) }}
                                                     </div>
                                                     <span class="small fw-semibold text-secondary">{{ $blog->user->name ?? 'Anonymous' }}</span>
                                                 </div>
-                                                <a href="{{ route('blogs.show', $blog->id) }}" class="btn btn-link text-primary p-0 small fw-bold text-decoration-none">Read More <i class="fa-solid fa-arrow-right ms-1"></i></a>
+                                                <a href="{{ route('blogs.show', $blog->id) }}" class="btn btn-primary btn-sm rounded-pill px-3 align-self-end fw-bold">Read More <i class="fa-solid fa-arrow-right ms-1"></i></a>
                                             </div>
                                         </div>
                                     </div>
@@ -339,18 +339,15 @@
 <style>
     #blogTabs {
         display: flex !important;
-        flex-wrap: nowrap !important;
-        overflow-x: auto !important;
-        justify-content: start !important;
-        padding: 8px 16px 16px 16px !important;
-        -webkit-overflow-scrolling: touch;
+        flex-wrap: wrap !important;
+        overflow: visible !important;
+        justify-content: center !important;
+        padding: 8px 0 16px !important;
         max-width: 100%;
-        scrollbar-width: thin;
-        scrollbar-color: var(--primary) rgba(0, 0, 0, 0.05);
+        scrollbar-width: none;
     }
     #blogTabs::-webkit-scrollbar {
-        height: 6px !important;
-        display: block !important;
+        display: none !important;
     }
     #blogTabs::-webkit-scrollbar-track {
         background: rgba(0, 0, 0, 0.05) !important;
@@ -364,8 +361,14 @@
         background: var(--primary-dark, #630837) !important;
     }
     #blogTabs .nav-item {
-        flex-shrink: 0 !important;
-        white-space: nowrap !important;
+        flex: 1 1 190px !important;
+        max-width: 320px;
+        white-space: normal !important;
+    }
+    #blogTabs .nav-link {
+        width: 100%;
+        height: 100%;
+        padding: .65rem 1rem !important;
     }
     .nav-pills .nav-link {
         border: 2px solid var(--primary) !important;
