@@ -229,6 +229,11 @@ class UserManagementController extends Controller
         $user = User::with(['casteCertificate', 'business', 'matrimonyProfile', 'volunteer', 'referrer'])
             ->findOrFail($id);
 
+        // Eager-load referrer's volunteer referral profile so we can display their allocated location
+        if ($user->referrer) {
+            $user->referrer->load(['volunteerReferralProfile.state', 'volunteerReferralProfile.district', 'volunteerReferralProfile.taluka', 'volunteerReferralProfile.locality']);
+        }
+
         return view('admin.users.show', compact('user'));
     }
 

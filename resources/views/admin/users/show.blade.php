@@ -96,14 +96,14 @@
                             </div>
                         </div>
                         
-                        <!-- Respected Person Information -->
-                        <div class="col-md-6">
+                        <!-- Respected Person + Referred By stacked in the right column -->
+                        <div class="col-md-6 d-flex flex-column gap-3">
                             <div class="card">
                                 <div class="card-header">
                                     <h5 class="card-title">Respected Person</h5>
                                 </div>
                                 <div class="card-body">
-                                    <table class="table table-borderless">
+                                    <table class="table table-borderless mb-0">
                                         <tr>
                                             <td><strong>Name:</strong></td>
                                             <td>{{ $user->respected_person_name ?? 'N/A' }}</td>
@@ -115,21 +115,30 @@
                                     </table>
                                 </div>
                             </div>
-                        </div>
-                    </div>
 
-                    <div class="row mt-4">
-                        <div class="col-md-6 offset-md-6">
                             <div class="card">
                                 <div class="card-header">
                                     <h5 class="card-title mb-0">Referred By</h5>
                                 </div>
                                 <div class="card-body">
                                     @if($user->referrer)
+                                        @php
+                                            $referrerProfile = $user->referrer->volunteerReferralProfile;
+                                            $referrerLocation = collect([
+                                                $referrerProfile?->state?->name ?? $user->referrer->state,
+                                                $referrerProfile?->district?->name ?? $user->referrer->district,
+                                                $referrerProfile?->taluka?->name ?? $user->referrer->taluka,
+                                                $referrerProfile?->locality?->name ?? ($user->referrer->city ?? $user->referrer->village),
+                                            ])->filter()->implode(', ');
+                                        @endphp
                                         <table class="table table-borderless mb-0">
                                             <tr><td><strong>Name:</strong></td><td>{{ $user->referrer->name }}</td></tr>
                                             <tr><td><strong>Referral Code:</strong></td><td>{{ $user->referrer->reffral_code ?? 'N/A' }}</td></tr>
                                             <tr><td><strong>Mobile Number:</strong></td><td>{{ $user->referrer->phone ?? 'N/A' }}</td></tr>
+                                            <tr>
+                                                <td><strong>Location:</strong></td>
+                                                <td>{{ $referrerLocation ?: 'N/A' }}</td>
+                                            </tr>
                                         </table>
                                     @else
                                         <p class="text-muted mb-0">This user was not referred by another member.</p>
@@ -138,7 +147,7 @@
                             </div>
                         </div>
                     </div>
-                    
+
                     <!-- Profile & Location Details -->
                     <div class="row mt-4">
                         <div class="col-md-12">

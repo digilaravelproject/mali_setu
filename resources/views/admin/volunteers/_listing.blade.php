@@ -28,7 +28,7 @@
             <div class="col-6 col-lg-2"><label>Registered Users</label><select name="registered_sort" class="form-select"><option value="">Default</option><option value="high_low" @selected(request('registered_sort')==='high_low')>High to Low</option><option value="low_high" @selected(request('registered_sort')==='low_high')>Low to High</option></select></div>
             <div class="col-lg-10"><input name="search" value="{{ request('search') }}" class="form-control" placeholder="Search by name, email, mobile or unique referral code..."></div>
             <div class="col-6 col-lg-1"><button class="btn btn-primary w-100" title="Search"><i class="fas fa-search"></i></button></div>
-            <div class="col-6 col-lg-1"><a href="{{ $resetRoute }}" class="btn btn-light border w-100">Reset</a></div>
+            <div class="col-6 col-lg-1"><a href="{{ $resetRoute }}" class="btn btn-light border w-100" title="Reset filters"><i class="fas fa-times"></i></a></div>
         </form>
     </div>
 </div>
