@@ -257,6 +257,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         // Dashboard
         Route::get('dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+        Route::get('dashboard/subscription-expiries', [AdminDashboardController::class, 'subscriptionExpiries'])->name('dashboard.subscription-expiries');
         Route::get('analytics', [AdminDashboardController::class, 'analytics'])->name('analytics');
 
         Route::prefix('locations')->name('locations.')->group(function () {

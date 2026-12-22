@@ -1,0 +1,3 @@
+<style>
+.vol-tabs{display:flex;overflow:auto;border-bottom:1px solid #e5e7eb}.vol-tabs a{padding:.85rem 1rem;color:#4b5563;text-decoration:none;white-space:nowrap}.vol-tabs a.active{color:#9b0056;border-bottom:3px solid #9b0056;font-weight:700}.user-avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#eef2f6}.filter-card label{font-size:.75rem;font-weight:700}.table td,.table th{white-space:nowrap}.action-group{display:flex;gap:.3rem;justify-content:flex-end}.commission-summary{display:flex;flex-wrap:wrap;gap:.25rem;max-width:240px}.commission-summary .badge{font-size:.7rem}
+</style>

@@ -48,6 +48,7 @@
         .login-header h2 {
             margin: 0;
             font-weight: 700;
+            color: #fff !important;
         }
         
         .login-header p {

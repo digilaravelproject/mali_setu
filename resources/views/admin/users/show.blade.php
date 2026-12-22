@@ -117,6 +117,27 @@
                             </div>
                         </div>
                     </div>
+
+                    <div class="row mt-4">
+                        <div class="col-md-6 offset-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title mb-0">Referred By</h5>
+                                </div>
+                                <div class="card-body">
+                                    @if($user->referrer)
+                                        <table class="table table-borderless mb-0">
+                                            <tr><td><strong>Name:</strong></td><td>{{ $user->referrer->name }}</td></tr>
+                                            <tr><td><strong>Referral Code:</strong></td><td>{{ $user->referrer->reffral_code ?? 'N/A' }}</td></tr>
+                                            <tr><td><strong>Mobile Number:</strong></td><td>{{ $user->referrer->phone ?? 'N/A' }}</td></tr>
+                                        </table>
+                                    @else
+                                        <p class="text-muted mb-0">This user was not referred by another member.</p>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                     
                     <!-- Profile & Location Details -->
                     <div class="row mt-4">

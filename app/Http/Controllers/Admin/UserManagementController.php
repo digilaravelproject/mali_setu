@@ -226,7 +226,7 @@ class UserManagementController extends Controller
      */
     public function show($id)
     {
-        $user = User::with(['casteCertificate', 'business', 'matrimonyProfile', 'volunteer'])
+        $user = User::with(['casteCertificate', 'business', 'matrimonyProfile', 'volunteer', 'referrer'])
             ->findOrFail($id);
 
         return view('admin.users.show', compact('user'));

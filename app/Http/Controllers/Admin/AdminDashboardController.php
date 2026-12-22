@@ -18,13 +18,14 @@ use Illuminate\Support\Facades\Mail;
 use App\Mail\PasswordChangedMail;
 use Carbon\Carbon;
 use App\Services\BirthdayNotificationService;
+use App\Services\AdminVolunteerListingService;
 
 class AdminDashboardController extends Controller
 {
     /**
      * Show admin dashboard
      */
-    public function index()
+    public function index(Request $request, AdminVolunteerListingService $volunteerListing)
     {
         // Get dashboard statistics
         $stats = $this->getDashboardStats();
@@ -206,8 +207,9 @@ class AdminDashboardController extends Controller
         usort($expiryReminders, function($a, $b) {
             return strcmp($a['expiry_date'], $b['expiry_date']);
         });
-        
-        return view('admin.dashboard.index', compact(
+
+        $expiryReminders = $this->upcomingExpiryReminders(1);
+        $dashboardData = compact(
             'stats', 
             'recentUsers', 
             'recentBusinesses', 
@@ -215,7 +217,70 @@ class AdminDashboardController extends Controller
             'pendingVerifications',
             'expiryReminders',
             'birthdayUsers'
+        );
+
+        return view('admin.dashboard.index', array_merge(
+            $dashboardData,
+            $volunteerListing->data($request, 'volunteer_page')
         ));
+    }
+
+    public function subscriptionExpiries(Request $request)
+    {
+        $days = (int) $request->validate([
+            'period' => ['required', 'integer', 'in:1,7,30'],
+        ])['period'];
+        $expiryReminders = $this->upcomingExpiryReminders($days);
+
+        return response()->json([
+            'html' => view('admin.dashboard._expiry_reminders', compact('expiryReminders', 'days'))->render(),
+            'count' => count($expiryReminders),
+        ]);
+    }
+
+    private function upcomingExpiryReminders(int $days): array
+    {
+        $today = now()->startOfDay();
+        $end = $today->copy()->addDays($days - 1)->endOfDay();
+        $items = [];
+
+        $append = function (string $type, int $entityId, string $entityName, User $user, Carbon $expiry) use (&$items, $today): void {
+            $phone = preg_replace('/\D+/', '', (string) $user->phone);
+            if (strlen($phone) === 10) {
+                $phone = '91'.$phone;
+            }
+            $daysRemaining = $today->diffInDays($expiry->copy()->startOfDay());
+            $stage = $daysRemaining === 0 ? 'Expires today' : "Expires in {$daysRemaining} day".($daysRemaining === 1 ? '' : 's');
+            $message = "Hello {$user->name}, your {$type} subscription for \"{$entityName}\" will expire on {$expiry->format('M d, Y')}. Please renew to avoid interruption.";
+            $items[] = [
+                'type' => $type,
+                'entity_id' => $entityId,
+                'entity_name' => $entityName,
+                'user_id' => $user->id,
+                'user_name' => $user->name,
+                'user_phone' => $user->phone ?: 'N/A',
+                'expiry_date' => $expiry->format('Y-m-d'),
+                'stage_label' => $stage,
+                'wa_link' => preg_match('/^\d{11,15}$/', $phone) ? 'https://wa.me/'.$phone.'?text='.rawurlencode($message) : '#',
+            ];
+        };
+
+        Business::with('user')->whereNotNull('subscription_expires_at')->whereBetween('subscription_expires_at', [$today, $end])->get()
+            ->each(function (Business $business) use ($append): void {
+                if ($business->user) {
+                    $append('Business', $business->id, $business->business_name, $business->user, Carbon::parse($business->subscription_expires_at));
+                }
+            });
+        MatrimonyProfile::with('user')->whereNotNull('profile_expires_at')->whereBetween('profile_expires_at', [$today, $end])->get()
+            ->each(function (MatrimonyProfile $profile) use ($append): void {
+                if ($profile->user) {
+                    $append('Matrimony', $profile->id, 'Matrimony Profile', $profile->user, Carbon::parse($profile->profile_expires_at));
+                }
+            });
+
+        usort($items, fn (array $a, array $b) => strcmp($a['expiry_date'], $b['expiry_date']));
+
+        return $items;
     }
     
     /**
