@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 
 class AdminVolunteerListingService
 {
-    public function data(Request $request, string $pageName = 'page'): array
+    public function data(Request $request, string $pageName = 'page', bool $onlyVolunteersWithReferrals = false): array
     {
         $query = User::query()
             ->whereIn('user_type', ['general', 'matrimony', 'business', 'volunteer'])
@@ -25,7 +25,10 @@ class AdminVolunteerListingService
             ])
             ->withCount('referralsMade');
 
-        if ($request->get('user_type') === 'volunteer') {
+        if ($onlyVolunteersWithReferrals) {
+            $query->where(fn ($q) => $q->whereHas('volunteer')->orWhere('user_type', 'volunteer'))
+                ->has('referralsMade');
+        } elseif ($request->get('user_type') === 'volunteer') {
             $query->whereHas('volunteer');
         } elseif ($request->filled('user_type')) {
             $query->where('user_type', $request->user_type);
@@ -58,15 +61,25 @@ class AdminVolunteerListingService
             default => $query->latest(),
         };
 
-        $counts = ['all' => User::whereIn('user_type', ['general', 'matrimony', 'business', 'volunteer'])->count()];
-        foreach (['general', 'matrimony', 'business'] as $type) {
-            $counts[$type] = User::where('user_type', $type)->count();
+        if ($onlyVolunteersWithReferrals) {
+            $volunteerCount = User::query()
+                ->whereIn('user_type', ['general', 'matrimony', 'business', 'volunteer'])
+                ->where(fn ($q) => $q->whereHas('volunteer')->orWhere('user_type', 'volunteer'))
+                ->has('referralsMade')
+                ->count();
+            $counts = ['all' => $volunteerCount, 'volunteer' => $volunteerCount];
+        } else {
+            $counts = ['all' => User::whereIn('user_type', ['general', 'matrimony', 'business', 'volunteer'])->count()];
+            foreach (['general', 'matrimony', 'business'] as $type) {
+                $counts[$type] = User::where('user_type', $type)->count();
+            }
+            $counts['volunteer'] = User::whereHas('volunteer')->count();
         }
-        $counts['volunteer'] = User::whereHas('volunteer')->count();
 
         return [
             'volunteers' => $query->paginate(25, ['*'], $pageName)->withQueryString(),
             'counts' => $counts,
+            'volunteersOnly' => $onlyVolunteersWithReferrals,
             'states' => State::where('is_active', true)->orderBy('name')->get(),
             'districts' => District::where('is_active', true)->orderBy('name')->get(),
             'talukas' => Taluka::where('is_active', true)->orderBy('name')->get(),

@@ -221,7 +221,7 @@ class AdminDashboardController extends Controller
 
         return view('admin.dashboard.index', array_merge(
             $dashboardData,
-            $volunteerListing->data($request, 'volunteer_page')
+            $volunteerListing->data($request, 'volunteer_page', true)
         ));
     }
 

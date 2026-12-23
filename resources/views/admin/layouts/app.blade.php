@@ -791,11 +791,20 @@
                     .map(row => included.map(({column}) => cellText(row.cells[column])));
                 const payload = async () => {
                     let rows = rowsFrom(table);
-                    const hasPagination = Boolean(document.querySelector('.pagination'));
+                    const tableSection = table.closest('section, .card-body, .card') || table.parentElement;
+                    const paginationEl = tableSection?.querySelector('.pagination')
+                        || table.closest('.card')?.nextElementSibling?.querySelector('.pagination');
+                    const hasPagination = Boolean(paginationEl) && !table.hasAttribute('data-export-current-only');
                     if (hasPagination) {
                         rows = [];
                         const firstPage = new URL(window.location.href);
-                        firstPage.searchParams.set('page', '1');
+                        const pageLink = paginationEl.querySelector('a[href]');
+                        let pageParam = 'page';
+                        if (pageLink) {
+                            const linkParams = [...new URL(pageLink.href, window.location.href).searchParams.keys()];
+                            pageParam = linkParams.find(key => key === 'page' || key.endsWith('_page')) || 'page';
+                        }
+                        firstPage.searchParams.set(pageParam, '1');
                         let nextUrl = firstPage.href;
                         const visited = new Set();
                         while (nextUrl && !visited.has(nextUrl) && rows.length < 10000) {
@@ -806,14 +815,25 @@
                             const pageTable = page.querySelectorAll('.content-area table:not([data-no-export])')[index];
                             if (!pageTable) break;
                             rows.push(...rowsFrom(pageTable));
-                            const next = page.querySelector('.pagination a[rel="next"]');
+                            const pageTableSection = pageTable.closest('section, .card-body, .card') || pageTable.parentElement;
+                            const pagePagination = pageTableSection?.querySelector('.pagination')
+                                || pageTable.closest('.card')?.nextElementSibling?.querySelector('.pagination');
+                            const next = pagePagination?.querySelector('a[rel="next"]');
                             const nextHref = next?.getAttribute('href');
                             nextUrl = nextHref ? new URL(nextHref, nextUrl).href : null;
                         }
                         rows = rows.slice(0, 10000);
                     }
+                    const tableContainer = table.closest('section, .card');
+                    const localHeading = tableContainer?.querySelector('.card-header h1, .card-header h2, .card-header h3, .card-header h4, .card-header h5, .card-header h6, h3, h4, h5, h6');
                     return {
-                        title: cleanText(document.querySelector('.content-area h3')?.innerText || document.querySelector('h4')?.innerText || document.title),
+                        title: cleanText(
+                            table.getAttribute('data-export-title')
+                            || localHeading?.innerText
+                            || document.querySelector('.content-area h3')?.innerText
+                            || document.querySelector('h4')?.innerText
+                            || document.title
+                        ),
                         headings: included.map(({cell}) => cleanText(cell.innerText || cell.textContent) || 'Column'),
                         rows,
                     };

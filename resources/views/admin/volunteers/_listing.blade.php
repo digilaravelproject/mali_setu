@@ -2,6 +2,7 @@
     $listingRoute = $listingRoute ?? route('admin.volunteers.index');
     $resetRoute = $resetRoute ?? $listingRoute;
     $showHeading = $showHeading ?? true;
+    $volunteersOnly = $volunteersOnly ?? false;
 @endphp
 
 @if($showHeading)
@@ -13,9 +14,13 @@
 
 <div class="card mb-3">
     <div class="vol-tabs">
-        @foreach([''=>'All Users','general'=>'General','matrimony'=>'Matrimony','business'=>'Business','volunteer'=>'Volunteers'] as $type=>$label)
-            <a class="{{ request('user_type','')===$type?'active':'' }}" href="{{ $listingRoute }}?{{ http_build_query(array_filter(['user_type'=>$type])) }}">{{ $label }} ({{ $counts[$type?:'all'] }})</a>
-        @endforeach
+        @if($volunteersOnly)
+            <a class="active" href="{{ $listingRoute }}">Volunteers ({{ $counts['volunteer'] }})</a>
+        @else
+            @foreach([''=>'All Users','general'=>'General','matrimony'=>'Matrimony','business'=>'Business','volunteer'=>'Volunteers'] as $type=>$label)
+                <a class="{{ request('user_type','')===$type?'active':'' }}" href="{{ $listingRoute }}?{{ http_build_query(array_filter(['user_type'=>$type])) }}">{{ $label }} ({{ $counts[$type?:'all'] }})</a>
+            @endforeach
+        @endif
     </div>
     <div class="card-body filter-card">
         <form class="row g-2 align-items-end" action="{{ $listingRoute }}" method="GET">
@@ -23,7 +28,9 @@
             <div class="col-6 col-lg-2"><label>District</label><select name="district_id" id="volFilterDistrict" class="form-select"><option value="">All</option>@foreach($districts as $d)<option value="{{ $d->id }}" data-state="{{ $d->state_id }}" @selected(request('district_id')==$d->id)>{{ $d->name }}</option>@endforeach</select></div>
             <div class="col-6 col-lg-2"><label>Taluka</label><select name="taluka_id" id="volFilterTaluka" class="form-select"><option value="">All</option>@foreach($talukas as $t)<option value="{{ $t->id }}" data-district="{{ $t->district_id }}" @selected(request('taluka_id')==$t->id)>{{ $t->name }}</option>@endforeach</select></div>
             <div class="col-6 col-lg-2"><label>City / Village</label><select name="locality_id" id="volFilterLocality" class="form-select"><option value="">All</option>@foreach($localities as $l)<option value="{{ $l->id }}" data-taluka="{{ $l->taluka_id }}" @selected(request('locality_id')==$l->id)>{{ $l->name }}</option>@endforeach</select></div>
+            @unless($volunteersOnly)
             <div class="col-6 col-lg-2"><label>User Type</label><select name="user_type" class="form-select"><option value="">All Types</option>@foreach(['general','matrimony','business','volunteer'] as $type)<option value="{{ $type }}" @selected(request('user_type')===$type)>{{ ucfirst($type) }}</option>@endforeach</select></div>
+            @endunless
             <div class="col-6 col-lg-2"><label>Status</label><select name="status" class="form-select"><option value="">All</option><option value="active" @selected(request('status')==='active')>Active</option><option value="inactive" @selected(request('status')==='inactive')>Inactive</option></select></div>
             <div class="col-6 col-lg-2"><label>Registered Users</label><select name="registered_sort" class="form-select"><option value="">Default</option><option value="high_low" @selected(request('registered_sort')==='high_low')>High to Low</option><option value="low_high" @selected(request('registered_sort')==='low_high')>Low to High</option></select></div>
             <div class="col-lg-10"><input name="search" value="{{ request('search') }}" class="form-control" placeholder="Search by name, email, mobile or unique referral code..."></div>
@@ -60,7 +67,7 @@
             </div></td>
         </tr>
     @empty
-        <tr><td colspan="10" class="text-center text-muted py-5">No users found.</td></tr>
+        <tr><td colspan="10" class="text-center text-muted py-5">{{ $volunteersOnly ? 'No volunteers found.' : 'No users found.' }}</td></tr>
     @endforelse
     </tbody>
 </table></div></div>
