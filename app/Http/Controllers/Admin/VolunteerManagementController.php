@@ -21,7 +21,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -44,57 +43,24 @@ class VolunteerManagementController extends Controller
 
     public function store(Request $request, ReferralService $referrals)
     {
-        $existingUser = User::where('email', $request->input('email'))->first();
-
         $data = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email',
-            'phone' => ['required', 'string', 'max:20', Rule::unique('users', 'phone')->ignore($existingUser?->id)],
-            'password' => 'required|string|min:8|confirmed',
-            'status' => 'required|in:active,inactive',
-            'commission_points' => 'required|integer|min:0',
-            'skills' => 'nullable|string|max:255',
-            'availability' => 'nullable|string|max:255',
+            'name' => 'required|string|max:255', 'email' => 'required|email|unique:users,email',
+            'phone' => 'required|string|max:20|unique:users,phone', 'password' => 'required|string|min:8|confirmed',
+            'status' => 'required|in:active,inactive', 'commission_points' => 'required|integer|min:0',
+            'skills' => 'nullable|string|max:255', 'availability' => 'nullable|string|max:255',
         ]);
 
-        $user = DB::transaction(function () use ($data, $existingUser, $referrals) {
-            if ($existingUser) {
-                $existingUser->update([
-                    'name' => $data['name'],
-                    'phone' => $data['phone'],
-                    'password' => Hash::make($data['password']),
-                    'user_type' => 'volunteer',
-                    'status' => $data['status'],
-                    'caste_verification_status' => $existingUser->caste_verification_status ?: 'approved',
-                ]);
-                $user = $existingUser->fresh();
-            } else {
-                $user = User::create([
-                    'name' => $data['name'],
-                    'email' => $data['email'],
-                    'phone' => $data['phone'],
-                    'password' => Hash::make($data['password']),
-                    'user_type' => 'volunteer',
-                    'status' => $data['status'],
-                    'caste_verification_status' => 'approved',
-                ]);
-            }
-
-            $referrals->ensureCode($user);
-
-            VolunteerProfile::updateOrCreate(
-                ['user_id' => $user->id],
-                [
-                    'skills' => $data['skills'] ?? null,
-                    'availability' => $data['availability'] ?? null,
-                    'status' => $data['status'],
-                ]
-            );
-
-            $referrals->activateVolunteer($user)->update([
-                'commission_points' => $data['commission_points'],
-                'is_active' => $data['status'] === 'active',
+        $user = DB::transaction(function () use ($data, $referrals) {
+            $user = User::create([
+                'name' => $data['name'], 'email' => $data['email'], 'phone' => $data['phone'],
+                'password' => Hash::make($data['password']), 'user_type' => 'volunteer',
+                'status' => $data['status'], 'caste_verification_status' => 'approved',
             ]);
+            VolunteerProfile::create([
+                'user_id' => $user->id, 'skills' => $data['skills'] ?? null,
+                'availability' => $data['availability'] ?? null, 'status' => $data['status'],
+            ]);
+            $referrals->activateVolunteer($user)->update(['commission_points' => $data['commission_points'], 'is_active' => $data['status'] === 'active']);
 
             return $user;
         });
