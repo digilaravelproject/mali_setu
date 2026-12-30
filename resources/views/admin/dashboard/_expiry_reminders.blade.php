@@ -16,11 +16,7 @@
     @if(count($expiryReminders))
         <div class="table-responsive"><table class="table table-bordered table-striped table-hover mb-0" style="font-size:.9rem"><thead class="table-light"><tr><th>Type</th><th>User Name</th><th>Contact (Phone)</th><th>Business/Profile Name</th><th>Expiry Date</th><th>Period</th><th class="text-center">Action</th></tr></thead><tbody>
         @foreach($expiryReminders as $reminder)
-            <tr><td><span class="badge {{ $reminder['type']==='Matrimony'?'badge-info':'badge-success' }} text-black">{{ $reminder['type'] }}</span></td><td><strong>{{ $reminder['user_name'] }}</strong></td><td>{{ $reminder['user_phone'] }}</td><td>{{ $reminder['entity_name'] }}</td><td><span class="text-danger font-weight-bold">{{ \Carbon\Carbon::parse($reminder['expiry_date'])->format('M d, Y') }}</span></td><td><span class="badge badge-warning text-black">{{ $reminder['stage_label'] }}</span></td><td class="text-center">@if($reminder['wa_link'] !== '#')@include('admin._whatsapp_action', ['phone' => $reminder['user_phone'], 'recipient' => $reminder['user_name'], 'tokens' => [
-                '{type}' => $reminder['type'],
-                '{listing}' => $reminder['entity_name'],
-                '{date}' => \Carbon\Carbon::parse($reminder['expiry_date'])->format('M d, Y'),
-            ], 'actionLabel' => 'Send Reminder'])@else<span class="text-muted small">No Phone</span>@endif</td></tr>
+            <tr><td><span class="badge {{ $reminder['type']==='Matrimony'?'badge-info':'badge-success' }} text-black">{{ $reminder['type'] }}</span></td><td><strong>{{ $reminder['user_name'] }}</strong></td><td>{{ $reminder['user_phone'] }}</td><td>{{ $reminder['entity_name'] }}</td><td><span class="text-danger font-weight-bold">{{ \Carbon\Carbon::parse($reminder['expiry_date'])->format('M d, Y') }}</span></td><td><span class="badge badge-warning text-black">{{ $reminder['stage_label'] }}</span></td><td class="text-center">@if($reminder['wa_link'] !== '#')@include('admin._whatsapp_action', ['phone' => $reminder['user_phone'], 'recipient' => $reminder['user_name'], 'actionLabel' => 'Send Reminder'])@else<span class="text-muted small">No Phone</span>@endif</td></tr>
         @endforeach
         </tbody></table></div>
     @else

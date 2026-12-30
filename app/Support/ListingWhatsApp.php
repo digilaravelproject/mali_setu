@@ -29,24 +29,14 @@ final class ListingWhatsApp
     public static function template(string $listing): string
     {
         $default = match ($listing) {
-            'users' => 'Hello {name}, this is Mali Setu support.',
-            'payments' => 'Hello {name}, we are contacting you about your Mali Setu payment.',
-            'business' => 'Hello {name}, we are contacting you about your Mali Setu business subscription.',
-            'matrimony' => 'Hello {name}, we are contacting you about your Mali Setu matrimony subscription.',
-            'expiry' => 'Hello {name}, your {type} subscription for "{listing}" will expire on {date}. Please renew to avoid interruption.',
-            'birthday' => 'Happy Birthday, {name}! 🎉 Wishing you a wonderful year ahead filled with happiness, good health, and success. Best wishes from Mali Setu!',
+            'users' => 'Hello, this is Mali Setu support.',
+            'payments' => 'Hello, we are contacting you about your Mali Setu payment.',
+            'business' => 'Hello, we are contacting you about your Mali Setu business subscription.',
+            'matrimony' => 'Hello, we are contacting you about your Mali Setu matrimony subscription.',
+            'expiry' => 'Hello, your Mali Setu subscription expires soon. Please renew to avoid interruption.',
+            'birthday' => 'Happy Birthday! 🎉 Wishing you a wonderful year ahead filled with happiness, good health, and success. Best wishes from Mali Setu!',
         };
 
-        $message = SystemSetting::getValue(self::key($listing), $default);
-        if ($listing === 'birthday' && !str_contains($message, '{donation_link}') && !str_contains($message, self::donationUrl())) {
-            $message .= "\n\nIf you would like to celebrate by supporting a cause, you can donate here.\n{donation_link}";
-        }
-
-        return $message;
-    }
-
-    public static function donationUrl(): string
-    {
-        return route('dashboard', ['donate' => 1]);
+        return SystemSetting::getValue(self::key($listing), $default);
     }
 }

@@ -6,8 +6,7 @@
     if (strlen($number) === 10) {
         $number = '91'.$number;
     }
-    $text = strtr($whatsAppTemplate, ['{name}' => (string) $recipient] + ($tokens ?? []));
-    $link = 'https://wa.me/'.$number.'?text='.rawurlencode($text);
+    $link = 'https://wa.me/'.$number.'?text='.rawurlencode($whatsAppTemplate);
 @endphp
 @if(preg_match('/^\d{11,15}$/', $number))
     <a href="{{ $link }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm"

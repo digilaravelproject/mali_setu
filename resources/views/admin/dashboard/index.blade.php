@@ -329,7 +329,6 @@
                                             'phone' => $birthdayUser->phone,
                                             'recipient' => $birthdayUser->name,
                                             'whatsAppTemplate' => $birthdayTemplate,
-                                            'tokens' => ['{donation_link}' => \App\Support\ListingWhatsApp::donationUrl()],
                                         ])</td>
                                         <td class="text-center"><a class="btn btn-sm btn-outline-primary birthday-view" href="{{ route('admin.users.show', $birthdayUser->id) }}" title="View {{ $birthdayUser->name }} details" aria-label="View {{ $birthdayUser->name }} details"><i class="fas fa-eye"></i></a></td>
                                     </tr>

@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Http\Controllers\Admin\PaymentManagementController;
 use App\Http\Controllers\Admin\WhatsAppMessageController;
 use App\Models\Payment;
-use App\Models\SystemSetting;
 use App\Support\ListingWhatsApp;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
@@ -36,9 +35,10 @@ class AdminListingActionsTest extends TestCase
         $previous = [];
         foreach ($listings as $listing) {
             $previous[$listing] = ListingWhatsApp::template($listing);
+            $this->assertStringNotContainsString('{', $previous[$listing]);
         }
         foreach ($listings as $listing) {
-            $message = "Custom {$listing} message for {name}".($listing === 'birthday' ? ' {donation_link}' : '');
+            $message = "Custom {$listing} message";
             (new WhatsAppMessageController)->update(Request::create('/', 'POST', [
                 'message_type' => $listing, 'whatsapp_message' => $message,
             ]));
@@ -49,30 +49,25 @@ class AdminListingActionsTest extends TestCase
         }
     }
 
-    public function test_saved_template_is_encoded_for_the_recipient(): void
+    public function test_whatsapp_uses_only_the_saved_text_and_direct_links(): void
     {
-        $text = "Hello {name}\nhttps://www.example.com/?a=1&b=2";
-        (new WhatsAppMessageController)->update(Request::create('/', 'POST', ['message_type' => 'users', 'whatsapp_message' => $text]));
-        $wish = 'Happy birthday, {name}! https://www.example.com';
-        $response = (new WhatsAppMessageController)->update(Request::create('/', 'POST', [
-            'message_type' => 'birthday', 'whatsapp_message' => $wish,
-        ]));
-        $this->assertStringEndsWith('#birthdays', $response->getTargetUrl());
-        $this->assertSame($text, SystemSetting::getValue('admin_whatsapp_message'));
-        $birthdayHtml = view('admin._whatsapp_action', [
-            'phone' => '09876543210', 'recipient' => 'Test User',
-            'whatsAppTemplate' => ListingWhatsApp::template('birthday'),
-            'tokens' => ['{donation_link}' => ListingWhatsApp::donationUrl()],
-        ])->render();
-        $this->assertStringContainsString(rawurlencode('Happy birthday, Test User! https://www.example.com'), $birthdayHtml);
-
-        $this->assertSame(1, substr_count($birthdayHtml, rawurlencode(route('dashboard', ['donate' => 1]))));
-        $this->assertStringNotContainsString(rawurlencode('{donation_link}'), $birthdayHtml);
-        $html = view('admin._whatsapp_action', [
-            'phone' => '09876543210', 'recipient' => 'Test User',
-            'whatsAppTemplate' => SystemSetting::getValue('admin_whatsapp_message'),
-        ])->render();
-        $this->assertStringContainsString('https://wa.me/919876543210?text='.rawurlencode(str_replace('{name}', 'Test User', $text)), $html);
+        foreach ([
+            'birthday' => "Happy birthday!\nhttps://www.example.com/give?a=1&b=2#donate",
+            'users' => 'Hello {name}, visit www.example.com',
+            'expiry' => 'Please renew your subscription.',
+        ] as $listing => $message) {
+            $response = (new WhatsAppMessageController)->update(Request::create('/', 'POST', [
+                'message_type' => $listing, 'whatsapp_message' => $message,
+            ]));
+            if ($listing === 'birthday') {
+                $this->assertStringEndsWith('#birthdays', $response->getTargetUrl());
+            }
+            $html = view('admin._whatsapp_action', [
+                'phone' => '09876543210', 'recipient' => 'Test User',
+                'whatsAppTemplate' => ListingWhatsApp::template($listing),
+            ])->render();
+            $this->assertStringContainsString('href="https://wa.me/919876543210?text='.rawurlencode($message).'"', $html);
+        }
     }
 
     public function test_purpose_and_status_filter_the_payment_list(): void

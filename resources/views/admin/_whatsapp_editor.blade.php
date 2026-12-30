@@ -14,13 +14,7 @@
             @error('whatsapp_message')<div class="text-danger">{{ $message }}</div>@enderror
         @endif
         <div class="form-text mb-2">
-            This message applies only to this listing. Use {name} for the recipient.
-            @if($messageType === 'birthday')
-                Put {donation_link} where you want the donation link to appear. Otherwise it is added at the end.
-                <div>{{ \App\Support\ListingWhatsApp::donationUrl() }}</div>
-            @elseif($messageType === 'expiry')
-                Use {type}, {listing} and {date} for the subscription type, listing name and expiry date.
-            @endif
+            This message applies only to this listing. Paste any links directly into the message.
         </div>
         <div><button type="submit" class="btn btn-primary">Save Message</button></div>
     </form>
