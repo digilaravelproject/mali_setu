@@ -15,4 +15,6 @@
        title="WhatsApp" aria-label="Chat with {{ $recipient }} on WhatsApp">
         <i class="fab fa-whatsapp" style="color:white!important"></i> {{ $actionLabel ?? '' }}
     </a>
+@else
+    <span class="text-muted" title="WhatsApp number unavailable">&mdash;</span>
 @endif

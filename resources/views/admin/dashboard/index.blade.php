@@ -4,7 +4,7 @@
 
 @push('styles')
 <style>
-.birthday-list-card{height:420px;display:flex;flex-direction:column}
+.birthday-list-card{min-height:420px;display:flex;flex-direction:column}
 .birthday-list-card .card-body{min-height:0;display:flex;flex-direction:column}
 .birthday-table-scroll{overflow-y:auto;overflow-x:auto;max-height:310px}
 .birthday-user-avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#f1f3f5;flex:0 0 38px}
@@ -17,8 +17,6 @@
 @endpush
 
 @section('content')
-@php $whatsAppTemplate = \App\Models\SystemSetting::getValue('admin_whatsapp_message'); @endphp
-@include('admin._whatsapp_editor')
 <div class="container-fluid">
     <!-- Page Header -->
     <div class="d-sm-flex align-items-center justify-content-between mb-4">
@@ -310,12 +308,13 @@
 
     <div class="row">
         <div class="col-12 mb-4">
-            <section class="card shadow mb-4 birthday-list-card" aria-labelledby="birthday-heading">
+            <section id="birthdays" class="card shadow mb-4 birthday-list-card" aria-labelledby="birthday-heading">
                 <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
                     <h6 id="birthday-heading" class="m-0 font-weight-bold text-primary"><i class="fas fa-birthday-cake mr-2"></i> Birthdays Today</h6>
                     <span class="badge bg-primary text-white rounded-pill">{{ $birthdayUsers->count() }}</span>
                 </div>
                 <div class="card-body">
+                    @include('admin._whatsapp_editor', ['birthday' => true, 'whatsAppTemplate' => $birthdayTemplate])
                     @if($birthdayUsers->isNotEmpty())
                         <div class="table-responsive birthday-table-scroll">
                             <table class="table table-sm table-hover align-middle mb-0">
@@ -326,7 +325,11 @@
                                         <td><div class="d-flex align-items-center gap-2">@if($birthdayUser->photo)<img class="birthday-user-avatar" src="{{ asset('storage/'.$birthdayUser->photo) }}" alt="{{ $birthdayUser->name }}">@else<img class="birthday-user-avatar" src="{{ asset('default-avatar.png') }}" alt="">@endif<div><strong>{{ $birthdayUser->name }}</strong><div class="small text-muted">{{ $birthdayUser->email }}</div></div></div></td>
                                         <td><span class="badge badge-secondary text-black">{{ ucfirst($birthdayUser->user_type) }}</span></td>
                                         <td class="text-nowrap">{{ $birthdayUser->phone ?: 'N/A' }}</td>
-                                        <td class="text-center">@if($birthdayUser->birthday_whatsapp_url)@include('admin._whatsapp_action', ['phone' => $birthdayUser->phone, 'recipient' => $birthdayUser->name, 'fallback' => $birthdayUser->birthday_whatsapp_url])@else<span class="text-muted" title="WhatsApp number unavailable"><i class="fab fa-whatsapp"></i></span>@endif</td>
+                                        <td class="text-center">@include('admin._whatsapp_action', [
+                                            'phone' => $birthdayUser->phone,
+                                            'recipient' => $birthdayUser->name,
+                                            'whatsAppTemplate' => $birthdayTemplate,
+                                        ])</td>
                                         <td class="text-center"><a class="btn btn-sm btn-outline-primary birthday-view" href="{{ route('admin.users.show', $birthdayUser->id) }}" title="View {{ $birthdayUser->name }} details" aria-label="View {{ $birthdayUser->name }} details"><i class="fas fa-eye"></i></a></td>
                                     </tr>
                                 @endforeach

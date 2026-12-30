@@ -32,6 +32,18 @@ class AdminListingActionsTest extends TestCase
         });
         $text = "Hello {name}\nhttps://www.example.com/?a=1&b=2";
         (new WhatsAppMessageController)->update(Request::create('/', 'POST', ['whatsapp_message' => $text]));
+        $wish = 'Happy birthday, {name}! https://www.example.com';
+        $response = (new WhatsAppMessageController)->update(Request::create('/', 'POST', [
+            'message_type' => 'birthday', 'whatsapp_message' => $wish,
+        ]));
+        $this->assertStringEndsWith('#birthdays', $response->getTargetUrl());
+        $this->assertSame($text, SystemSetting::getValue('admin_whatsapp_message'));
+        $birthdayHtml = view('admin._whatsapp_action', [
+            'phone' => '09876543210', 'recipient' => 'Test User',
+            'whatsAppTemplate' => SystemSetting::getValue('admin_whatsapp_birthday_message'),
+        ])->render();
+        $this->assertStringContainsString(rawurlencode('Happy birthday, Test User! https://www.example.com'), $birthdayHtml);
+
         $html = view('admin._whatsapp_action', [
             'phone' => '09876543210', 'recipient' => 'Test User',
             'whatsAppTemplate' => SystemSetting::getValue('admin_whatsapp_message'),
