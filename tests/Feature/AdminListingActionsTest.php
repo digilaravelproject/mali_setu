@@ -53,7 +53,7 @@ class AdminListingActionsTest extends TestCase
     {
         foreach ([
             'birthday' => "Happy birthday!\nhttps://www.example.com/give?a=1&b=2#donate",
-            'users' => 'Hello {name}, visit www.example.com',
+            'users' => 'Hello, visit www.example.com',
             'expiry' => 'Please renew your subscription.',
         ] as $listing => $message) {
             $response = (new WhatsAppMessageController)->update(Request::create('/', 'POST', [
@@ -68,6 +68,23 @@ class AdminListingActionsTest extends TestCase
             ])->render();
             $this->assertStringContainsString('href="https://wa.me/919876543210?text='.rawurlencode($message).'"', $html);
         }
+    }
+
+    public function test_saved_birthday_wish_uses_each_recipients_name(): void
+    {
+        $url = 'https://www.example.com/give?a=1&b=2#donate';
+        $wish = "Happy Birthday, {name}! 🎉\n".$url;
+        ListingWhatsApp::save('birthday', $wish);
+
+        foreach (['Amit Patil', 'सुमन माळी'] as $recipient) {
+            $html = view('admin._whatsapp_action', [
+                'phone' => '09876543210', 'recipient' => $recipient,
+                'whatsAppTemplate' => ListingWhatsApp::template('birthday'),
+            ])->render();
+            $expected = rawurlencode("Happy Birthday, {$recipient}! 🎉\n".$url);
+            $this->assertStringContainsString('href="https://wa.me/919876543210?text='.$expected.'"', $html);
+        }
+        $this->assertSame($wish, ListingWhatsApp::template('birthday'));
     }
 
     public function test_purpose_and_status_filter_the_payment_list(): void
