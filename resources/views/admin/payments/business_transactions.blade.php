@@ -3,8 +3,8 @@
 @section('title', 'Business Subscriptions')
 
 @section('content')
-@php $whatsAppTemplate = \App\Models\SystemSetting::getValue('admin_whatsapp_message'); @endphp
-@include('admin._whatsapp_editor')
+@php $whatsAppTemplate = \App\Support\ListingWhatsApp::template('business'); @endphp
+@include('admin._whatsapp_editor', ['messageType' => 'business'])
 <div class="container-fluid">
     <div class="card">
         <div class="card-header d-flex justify-content-between align-items-center">

@@ -3,8 +3,8 @@
 @section('title', 'Payment Management')
 
 @section('content')
-@php $whatsAppTemplate = \App\Models\SystemSetting::getValue('admin_whatsapp_message'); @endphp
-@include('admin._whatsapp_editor')
+@php $whatsAppTemplate = \App\Support\ListingWhatsApp::template('payments'); @endphp
+@include('admin._whatsapp_editor', ['messageType' => 'payments'])
 <div class="container-fluid">
     <div class="row">
         <div class="col-12">

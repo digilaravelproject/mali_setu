@@ -314,7 +314,7 @@
                     <span class="badge bg-primary text-white rounded-pill">{{ $birthdayUsers->count() }}</span>
                 </div>
                 <div class="card-body">
-                    @include('admin._whatsapp_editor', ['birthday' => true, 'whatsAppTemplate' => $birthdayTemplate])
+                    @include('admin._whatsapp_editor', ['messageType' => 'birthday', 'whatsAppTemplate' => $birthdayTemplate])
                     @if($birthdayUsers->isNotEmpty())
                         <div class="table-responsive birthday-table-scroll">
                             <table class="table table-sm table-hover align-middle mb-0">
@@ -329,6 +329,7 @@
                                             'phone' => $birthdayUser->phone,
                                             'recipient' => $birthdayUser->name,
                                             'whatsAppTemplate' => $birthdayTemplate,
+                                            'tokens' => ['{donation_link}' => \App\Support\ListingWhatsApp::donationUrl()],
                                         ])</td>
                                         <td class="text-center"><a class="btn btn-sm btn-outline-primary birthday-view" href="{{ route('admin.users.show', $birthdayUser->id) }}" title="View {{ $birthdayUser->name }} details" aria-label="View {{ $birthdayUser->name }} details"><i class="fas fa-eye"></i></a></td>
                                     </tr>

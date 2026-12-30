@@ -3,8 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\SystemSetting;
+use App\Support\ListingWhatsApp;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class WhatsAppMessageController extends Controller
 {
@@ -12,18 +13,18 @@ class WhatsAppMessageController extends Controller
     {
         $data = $request->validate([
             'whatsapp_message' => 'required|string|max:1500',
-            'message_type' => 'sometimes|in:birthday,general',
+            'message_type' => ['required', 'string', Rule::in(array_keys(ListingWhatsApp::LABELS))],
         ]);
 
-        if (($data['message_type'] ?? 'general') === 'birthday') {
-            SystemSetting::setValue('admin_whatsapp_birthday_message', $data['whatsapp_message'], 'WhatsApp birthday wish');
+        $listing = $data['message_type'];
+        ListingWhatsApp::save($listing, $data['whatsapp_message']);
 
-            return redirect()->to(route('admin.dashboard').'#birthdays')->with('success', 'Birthday wish updated.');
-        }
+        $redirect = match ($listing) {
+            'birthday' => redirect()->to(route('admin.dashboard').'#birthdays'),
+            'expiry' => redirect()->to(route('admin.dashboard').'#expiryReminderContent'),
+            default => back(),
+        };
 
-
-        SystemSetting::setValue('admin_whatsapp_message', $data['whatsapp_message'], 'Shared WhatsApp listing message');
-
-        return back()->with('success', 'WhatsApp message updated.');
+        return $redirect->with('success', ListingWhatsApp::LABELS[$listing].' message updated.');
     }
 }

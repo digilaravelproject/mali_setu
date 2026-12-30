@@ -39,7 +39,7 @@ return [
             ]],
             'users' => ['label' => 'User Management', 'icon' => 'users', 'sections' => [
                 'All Users' => [
-                    ['key' => 'whatsapp.manage', 'label' => 'Update WhatsApp message', 'description' => 'Edit the shared message for admin listings.', 'level' => 'action', 'routes' => ['admin.whatsapp-message.update']],
+                    ['key' => 'whatsapp.manage', 'label' => 'Update WhatsApp message', 'description' => 'Edit individual WhatsApp messages for admin listings.', 'level' => 'action', 'routes' => ['admin.whatsapp-message.update']],
                     ['key' => 'users.list', 'label' => 'List users', 'description' => 'Open and search the user list.', 'level' => 'view', 'routes' => ['admin.users.index', 'admin.users.pending']],
                     ['key' => 'users.view', 'label' => 'View user', 'description' => 'Open an individual user profile.', 'level' => 'view', 'routes' => ['admin.users.show']],
                     ['key' => 'users.create', 'label' => 'Add user', 'description' => 'Create a new user account.', 'level' => 'action', 'routes' => ['admin.users.create', 'admin.users.store']],

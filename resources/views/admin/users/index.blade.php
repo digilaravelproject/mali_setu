@@ -3,8 +3,8 @@
 @section('title', 'User Management')
 
 @section('content')
-@php $whatsAppTemplate = \App\Models\SystemSetting::getValue('admin_whatsapp_message'); @endphp
-@include('admin._whatsapp_editor')
+@php $whatsAppTemplate = \App\Support\ListingWhatsApp::template('users'); @endphp
+@include('admin._whatsapp_editor', ['messageType' => 'users'])
 <div class="container-fluid">
     <!-- Page Header -->
     <div class="d-sm-flex align-items-center justify-content-between mb-4">

@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use App\Models\SystemSetting;
+use App\Support\ListingWhatsApp;
 use App\Models\Business;
 use App\Models\MatrimonyProfile;
 use App\Models\Transaction;
@@ -36,10 +36,7 @@ class AdminDashboardController extends Controller
         $recentBusinesses = Business::with('user')->latest()->take(5)->get();
         $recentTransactions = Transaction::with('user')->where('status', 'completed')->latest()->take(5)->get();
         $birthdayUsers = app(BirthdayNotificationService::class)->birthdayUsers();
-        $birthdayTemplate = SystemSetting::getValue(
-            'admin_whatsapp_birthday_message',
-            'Happy Birthday, {name}! 🎉 Wishing you a wonderful year ahead filled with happiness, good health, and success. Best wishes from Mali Setu!'
-        );
+        $birthdayTemplate = ListingWhatsApp::template('birthday');
 
         // Get pending verifications count
         $pendingVerifications = [

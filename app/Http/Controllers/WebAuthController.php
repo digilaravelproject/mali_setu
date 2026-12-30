@@ -371,7 +371,7 @@ class WebAuthController extends Controller
                 }
                 Auth::login($user);
 
-                return redirect()->route('dashboard')->with('success', 'Logged in via Google Sandbox!');
+                return redirect()->intended(route('dashboard'))->with('success', 'Logged in via Google Sandbox!');
             }
 
             $googleUser = Socialite::driver('google')->user();
@@ -407,7 +407,7 @@ class WebAuthController extends Controller
 
             Auth::login($user);
 
-            return redirect()->route('dashboard')->with('success', 'Successfully logged in with Google!');
+            return redirect()->intended(route('dashboard'))->with('success', 'Successfully logged in with Google!');
         } catch (\Exception $e) {
             return redirect()->route('login')->withErrors(['error' => 'Google Authentication failed: '.$e->getMessage()]);
         }

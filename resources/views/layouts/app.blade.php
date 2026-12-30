@@ -751,6 +751,9 @@
             </div>
         @endif
 
+        @if(request()->routeIs('dashboard') && request()->boolean('donate'))
+            <div id="donationUnavailable" hidden class="alert alert-info" role="status">Thank you for your interest. No donation causes are available for your account right now.</div>
+        @endif
         @yield('content')
     </main>
 </div>
@@ -1201,7 +1204,7 @@
             <div class="modal-header border-0 pb-0">
                 <div class="text-start">
                     <span class="badge bg-danger bg-opacity-10 text-danger py-1.5 px-3 rounded-pill fw-bold text-uppercase mb-2" style="font-size:0.75rem;"><i class="fa-solid fa-circle-exclamation me-1"></i> Make an Impact</span>
-                    <h5 class="fw-bold mb-0 text-dark">Support a Noble Cause Before You Go</h5>
+                    <h5 class="fw-bold mb-0 text-dark">Support a Noble Cause</h5>
                 </div>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
@@ -1357,7 +1360,7 @@
             }
 
             const modalEl = document.getElementById('donationCausesListModal');
-            const modal = new bootstrap.Modal(modalEl);
+            const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
             modal.show();
         } 
         // else {
@@ -1504,6 +1507,19 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+        @if(request()->routeIs('dashboard') && request()->boolean('donate'))
+        if (hasSuggestedCause) {
+            const list = document.getElementById('donationCausesListModal');
+            const close = document.getElementById('causes-modal-skip-btn');
+            const modal = bootstrap.Modal.getOrCreateInstance(list);
+            close.textContent = 'Close';
+            close.onclick = () => modal.hide();
+            modal.show();
+        } else {
+            document.getElementById('donationUnavailable').hidden = false;
+        }
+        @endif
+
         // First visit auto open flow
         if (!sessionStorage.getItem('donation_causes_prompted')) {
             setTimeout(() => {
