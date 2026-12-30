@@ -15,6 +15,13 @@ class LocationSyncService
 {
     public function sync(string $level): int
     {
+        if (! in_array($level, ['states', 'districts', 'talukas', 'localities'], true)) {
+            throw new RuntimeException('Unsupported location level.');
+        }
+        if (rtrim(config('services.location_sync.base_url'), '/') === 'https://lgd-json-api.vercel.app/api') {
+            return (new LgdDirectory)->sync($level);
+        }
+
         return match ($level) {
             'states' => $this->syncStates(),
             'districts' => $this->syncDistricts(),

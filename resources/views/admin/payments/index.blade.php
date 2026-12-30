@@ -3,6 +3,8 @@
 @section('title', 'Payment Management')
 
 @section('content')
+@php $whatsAppTemplate = \App\Models\SystemSetting::getValue('admin_whatsapp_message'); @endphp
+@include('admin._whatsapp_editor')
 <div class="container-fluid">
     <div class="row">
         <div class="col-12">
@@ -104,6 +106,14 @@
                                 </select>
                             </div>
                             <div class="col-md-2">
+                                <select name="payment_type" aria-label="Payment purpose" class="form-select">
+                                    <option value="">All purposes</option>
+                                    @foreach(\App\Models\Payment::PURPOSES as $type => $label)
+                                        <option value="{{ $type }}" @selected(request('payment_type') === $type)>{{ $label }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-md-2">
                                 <select name="payment_method" class="form-select">
                                     <option value="ccavenue" selected>CCAvenue</option>
                                 </select>
@@ -116,7 +126,7 @@
                                 <label for="date_to" class="form-label small mb-1">To date</label>
                                 <input id="date_to" type="date" class="form-control" name="date_to" value="{{ request('date_to') }}" min="{{ request('date_from') }}">
                             </div>
-                            <div class="col-md-3 d-flex align-items-end">
+                            <div class="col-md-8 d-flex align-items-end">
                                 <div class="input-group">
                                     <input type="text" class="form-control" name="search" 
                                            placeholder="Search by transaction ID, user email..." 
@@ -126,7 +136,7 @@
                                     </button>
                                 </div>
                             </div>
-                            <div class="col-md-1 d-flex align-items-end">
+                            <div class="col-md-4 d-flex align-items-end">
                                 <a href="{{ route('admin.payments.index') }}" class="btn btn-secondary w-100">
                                     <i class="fas fa-refresh"></i> Clear
                                 </a>
@@ -187,7 +197,7 @@
                                             @endif
                                         </td>
                                         <td>
-                                            {{ $payment->purpose ?? 'General' }}
+                                            {{ $payment->purpose_label }}
                                             @if($payment->description)
                                                 <br><small class="text-muted">{{ Str::limit($payment->description, 30) }}</small>
                                             @endif
@@ -247,12 +257,7 @@
                                                     </button>
                                                 @endif
                                                 @if($payment->user && $payment->user->phone)
-                                                    <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $payment->user->phone) }}" 
-                                                       class="btn btn-sm btn-success" 
-                                                       target="_blank" 
-                                                       title="WhatsApp">
-                                                        <i class="fab fa-whatsapp"></i>
-                                                    </a>
+                                                    @include('admin._whatsapp_action', ['phone' => $payment->user->phone, 'recipient' => $payment->user->name])
                                                 @endif
                                             </div>
                                         </td>

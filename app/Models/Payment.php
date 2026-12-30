@@ -8,6 +8,23 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 class Payment extends Model
 {
     use HasFactory;
+
+    public const PURPOSES = [
+        'matrimony_subscription' => 'Matrimony',
+        'business_registration' => 'Business',
+        'donation' => 'Donation',
+        'webinar_registration' => 'Webinar',
+        'other' => 'Other',
+    ];
+
+    public function getPurposeLabelAttribute(): string
+    {
+        if ($this->payment_type === 'other' && str_contains((string) $this->getRawOriginal('metadata'), 'webinar_registration')) {
+            return 'Webinar';
+        }
+
+        return self::PURPOSES[$this->payment_type] ?? 'Other';
+    }
     
     protected $fillable = [
         'user_id',

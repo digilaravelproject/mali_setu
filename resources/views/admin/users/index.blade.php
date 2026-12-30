@@ -3,6 +3,8 @@
 @section('title', 'User Management')
 
 @section('content')
+@php $whatsAppTemplate = \App\Models\SystemSetting::getValue('admin_whatsapp_message'); @endphp
+@include('admin._whatsapp_editor')
 <div class="container-fluid">
     <!-- Page Header -->
     <div class="d-sm-flex align-items-center justify-content-between mb-4">
@@ -278,15 +280,7 @@
                                             <i class="fas fa-file-pdf"></i>
                                         </a>
                                         @if($user->phone)
-                                            @php
-                                                $whatsAppNumber = preg_replace('/\D+/', '', $user->phone);
-                                                if (strlen($whatsAppNumber) === 10) $whatsAppNumber = '91'.$whatsAppNumber;
-                                            @endphp
-                                            <a href="https://wa.me/{{ $whatsAppNumber }}?text={{ rawurlencode('Hello '.$user->name.', this is Mali Setu support.') }}"
-                                               target="_blank" rel="noopener" class="btn btn-success btn-sm"
-                                               data-toggle="tooltip" title="Chat on WhatsApp" aria-label="Chat with {{ $user->name }} on WhatsApp">
-                                                <i class="fab fa-whatsapp"></i>
-                                            </a>
+                                            @include('admin._whatsapp_action', ['phone' => $user->phone, 'recipient' => $user->name])
                                         @endif
                                         @if($user->status == 'active')
                                             <button type="button" class="btn btn-danger btn-sm" 

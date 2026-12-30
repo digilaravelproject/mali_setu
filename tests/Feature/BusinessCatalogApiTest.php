@@ -52,7 +52,7 @@ class BusinessCatalogApiTest extends TestCase
         Schema::create('business_enquiries', function (Blueprint $table) {
             $table->id(); $table->unsignedBigInteger('user_id'); $table->unsignedBigInteger('business_id');
             $table->string('enquirable_type')->nullable(); $table->unsignedBigInteger('enquirable_id')->nullable();
-            $table->decimal('price', 12, 2)->nullable(); $table->text('description');
+            $table->unsignedInteger('quantity')->nullable(); $table->decimal('price', 12, 2)->nullable(); $table->text('description');
             $table->string('status')->default('new'); $table->timestamps();
         });
 
@@ -139,18 +139,27 @@ class BusinessCatalogApiTest extends TestCase
         ]);
         $this->actingAs($buyer, 'sanctum');
 
+        foreach ([0, -1, 1.5, null] as $quantity) {
+            $this->postJson('/api/business/enquiries', [
+                'product_id' => $product->id, 'quantity' => $quantity, 'description' => 'Invalid',
+            ])->assertUnprocessable()->assertJsonValidationErrors('quantity');
+        }
         $id = $this->postJson('/api/business/enquiries', [
             'product_id' => $product->id,
             'price' => 2200,
+            'quantity' => 3,
             'description' => 'Please confirm availability for two kits.',
         ])->assertCreated()
+            ->assertJsonPath('data.enquiry.quantity', 3)
             ->assertJsonPath('data.enquiry.user.name', 'Buyer')
             ->assertJsonPath('data.enquiry.enquirable.name', 'Garden Kit')
             ->json('data.enquiry.id');
 
+        $this->getJson('/api/business/enquiries')->assertOk()->assertJsonPath('data.data.0.quantity', 3);
         $this->getJson('/api/business/enquiries/'.$id)
             ->assertOk()
             ->assertJsonPath('data.enquiry.business.business_name', 'Garden Store')
+            ->assertJsonPath('data.enquiry.quantity', 3)
             ->assertJsonPath('data.enquiry.price', '2200.00');
 
         $this->actingAs($this->user, 'sanctum')
@@ -172,8 +181,8 @@ class BusinessCatalogApiTest extends TestCase
         ]);
 
         $this->actingAs($buyer, 'sanctum');
-        $this->postJson('/api/business/enquiries', ['product_id' => $product->id, 'description' => 'Product enquiry'])->assertCreated();
-        $this->postJson('/api/business/enquiries', ['service_id' => $service->id, 'description' => 'Service enquiry'])->assertCreated();
+        $this->postJson('/api/business/enquiries', ['product_id' => $product->id, 'description' => 'Product enquiry'])->assertCreated()->assertJsonPath('data.enquiry.quantity', 1);
+        $this->postJson('/api/business/enquiries', ['service_id' => $service->id, 'quantity' => 2, 'description' => 'Service enquiry'])->assertCreated()->assertJsonPath('data.enquiry.quantity', 2);
 
         $this->getJson('/api/business/'.$this->business->id.'/enquiries')
             ->assertOk()
@@ -191,7 +200,8 @@ class BusinessCatalogApiTest extends TestCase
         $this->getJson('/api/business/services/'.$service->id.'/enquiries')
             ->assertOk()
             ->assertJsonPath('data.item.name', 'Garden Setup')
-            ->assertJsonPath('data.enquiries.total', 1);
+            ->assertJsonPath('data.enquiries.total', 1)
+            ->assertJsonPath('data.enquiries.data.0.quantity', 2);
 
         $this->getJson('/api/business/enquiries/received')
             ->assertOk()

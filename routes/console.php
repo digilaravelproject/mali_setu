@@ -119,3 +119,8 @@ Artisan::command('payment:pending-reminders', function () {
 
     $this->info('Pending payment reminders check completed.');
 })->purpose('Send payment pending reminder emails to users after 11 minutes.');
+
+Artisan::command('locations:sync', function () {
+    $count = app(\App\Services\LocationSyncService::class)->sync('localities');
+    $this->info(number_format($count).' city and village records synchronized.');
+})->purpose('Refresh the full location hierarchy');

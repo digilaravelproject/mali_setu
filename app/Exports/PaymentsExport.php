@@ -24,7 +24,7 @@ class PaymentsExport implements FromCollection, WithHeadings, WithStyles
                 'user_name' => $p->user->name ?? 'N/A',
                 'user_email' => $p->user->email ?? 'N/A',
                 'amount' => $p->amount,
-                'payment_type' => $p->payment_type ?? 'N/A',
+                'payment_type' => $p->purpose_label,
                 'status' => ucfirst($p->status),
                 'razorpay_payment_id' => $p->razorpay_payment_id ?? '',
                 'razorpay_order_id' => $p->razorpay_order_id ?? '',

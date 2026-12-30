@@ -408,7 +408,8 @@ class BusinessManagementController extends Controller
             ])
             ->findOrFail($id);
 
-        return view('admin.businesses.show', compact('business'));
+        $enquiries = $business->enquiries()->with(['user', 'enquirable'])->latest()->paginate(15, ['*'], 'enquiries_page');
+        return view('admin.businesses.show', compact('business', 'enquiries'));
     }
 
     /**

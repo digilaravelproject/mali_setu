@@ -17,6 +17,8 @@
 @endpush
 
 @section('content')
+@php $whatsAppTemplate = \App\Models\SystemSetting::getValue('admin_whatsapp_message'); @endphp
+@include('admin._whatsapp_editor')
 <div class="container-fluid">
     <!-- Page Header -->
     <div class="d-sm-flex align-items-center justify-content-between mb-4">
@@ -324,7 +326,7 @@
                                         <td><div class="d-flex align-items-center gap-2">@if($birthdayUser->photo)<img class="birthday-user-avatar" src="{{ asset('storage/'.$birthdayUser->photo) }}" alt="{{ $birthdayUser->name }}">@else<img class="birthday-user-avatar" src="{{ asset('default-avatar.png') }}" alt="">@endif<div><strong>{{ $birthdayUser->name }}</strong><div class="small text-muted">{{ $birthdayUser->email }}</div></div></div></td>
                                         <td><span class="badge badge-secondary text-black">{{ ucfirst($birthdayUser->user_type) }}</span></td>
                                         <td class="text-nowrap">{{ $birthdayUser->phone ?: 'N/A' }}</td>
-                                        <td class="text-center">@if($birthdayUser->birthday_whatsapp_url)<a class="birthday-whatsapp" href="{{ $birthdayUser->birthday_whatsapp_url }}" target="_blank" rel="noopener noreferrer" title="Send birthday wish to {{ $birthdayUser->name }}"><i class="fab fa-whatsapp"></i><span class="sr-only">Send birthday wish</span></a>@else<span class="text-muted" title="WhatsApp number unavailable"><i class="fab fa-whatsapp"></i></span>@endif</td>
+                                        <td class="text-center">@if($birthdayUser->birthday_whatsapp_url)@include('admin._whatsapp_action', ['phone' => $birthdayUser->phone, 'recipient' => $birthdayUser->name, 'fallback' => $birthdayUser->birthday_whatsapp_url])@else<span class="text-muted" title="WhatsApp number unavailable"><i class="fab fa-whatsapp"></i></span>@endif</td>
                                         <td class="text-center"><a class="btn btn-sm btn-outline-primary birthday-view" href="{{ route('admin.users.show', $birthdayUser->id) }}" title="View {{ $birthdayUser->name }} details" aria-label="View {{ $birthdayUser->name }} details"><i class="fas fa-eye"></i></a></td>
                                     </tr>
                                 @endforeach

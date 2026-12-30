@@ -16,6 +16,54 @@ use Carbon\Carbon;
 
 class PaymentManagementController extends Controller
 {
+    private function filteredPayments(Request $request)
+    {
+        $query = Payment::with(['user.business', 'user.matrimonyProfile']);
+
+        // Filter by payment status
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        // CCAvenue is the only supported gateway in the admin payment listing.
+        if ($request->input('payment_method', 'ccavenue') === 'ccavenue') {
+            $query->ccavenue();
+        }
+
+        // Filter by date range
+        if ($request->filled('date_from')) {
+            $query->whereDate('created_at', '>=', $request->date_from);
+        }
+        if ($request->filled('date_to')) {
+            $query->whereDate('created_at', '<=', $request->date_to);
+        }
+
+        // Search by transaction ID or user
+        if ($request->filled('search')) {
+            $query->where(function($q) use ($request) {
+                $q->where('transaction_id', 'like', '%' . $request->search . '%')
+                  ->orWhere('gateway_payment_id', 'like', '%' . $request->search . '%')
+                  ->orWhereHas('user', function($userQuery) use ($request) {
+                      $userQuery->where('name', 'like', '%' . $request->search . '%')
+                               ->orWhere('email', 'like', '%' . $request->search . '%');
+                  });
+            });
+        }
+
+        if ($request->filled('payment_type')) {
+            $type = $request->validate(['payment_type' => 'string|in:'.implode(',', array_keys(Payment::PURPOSES))])['payment_type'];
+            // Webinar orders share the legacy "other" payment type.
+            if (in_array($type, ['webinar_registration', 'other'], true)) {
+                $query->where('payment_type', 'other')
+                    ->where('metadata', $type === 'other' ? 'not like' : 'like', '%webinar_registration%');
+            } else {
+                $query->where('payment_type', $type);
+            }
+        }
+
+        return $query;
+    }
+
     /**
      * Display all payments
      */
@@ -30,39 +78,7 @@ class PaymentManagementController extends Controller
             ])),
         ]);
 
-        $query = Payment::with(['user.business', 'user.matrimonyProfile']);
-        
-        // Filter by payment status
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
-        }
-        
-        // CCAvenue is the only supported gateway in the admin payment listing.
-        if ($request->input('payment_method', 'ccavenue') === 'ccavenue') {
-            $query->ccavenue();
-        }
-        
-        // Filter by date range
-        if ($request->filled('date_from')) {
-            $query->whereDate('created_at', '>=', $request->date_from);
-        }
-        if ($request->filled('date_to')) {
-            $query->whereDate('created_at', '<=', $request->date_to);
-        }
-        
-        // Search by transaction ID or user
-        if ($request->has('search') && $request->search !== '') {
-            $query->where(function($q) use ($request) {
-                $q->where('transaction_id', 'like', '%' . $request->search . '%')
-                  ->orWhere('gateway_payment_id', 'like', '%' . $request->search . '%')
-                  ->orWhereHas('user', function($userQuery) use ($request) {
-                      $userQuery->where('name', 'like', '%' . $request->search . '%')
-                               ->orWhere('email', 'like', '%' . $request->search . '%');
-                  });
-            });
-        }
-        
-        $payments = $query->latest()->paginate(20);
+        $payments = $this->filteredPayments($request)->latest()->paginate(20)->withQueryString();
         
         $stats = [
             'total' => Payment::count(),
@@ -192,25 +208,7 @@ class PaymentManagementController extends Controller
      */
     public function export(Request $request)
     {
-        $query = Payment::with(['user.business', 'user.matrimonyProfile']);
-        
-        // Apply same filters as index
-        if ($request->has('status') && $request->status !== '') {
-            $query->where('status', $request->status);
-        }
-        
-        if ($request->has('payment_type') && $request->payment_type !== '') {
-            $query->where('payment_type', $request->payment_type);
-        }
-        
-        if ($request->filled('date_from')) {
-            $query->whereDate('created_at', '>=', $request->date_from);
-        }
-        
-        if ($request->filled('date_to')) {
-            $query->whereDate('created_at', '<=', $request->date_to);
-        }
-        
+        $query = $this->filteredPayments($request);
         $payments = $query->get();
         
         $filename = 'payments_export_' . date('Y-m-d_H-i-s') . '.csv';
@@ -232,7 +230,7 @@ class PaymentManagementController extends Controller
                     $payment->user->name ?? 'N/A',
                     $payment->user->email ?? 'N/A',
                     $payment->amount,
-                    $payment->payment_type,
+                    $payment->purpose_label,
                     $payment->status,
                     $payment->razorpay_payment_id,
                     $payment->razorpay_order_id,
@@ -475,19 +473,7 @@ class PaymentManagementController extends Controller
      */
     public function exportXlsx(Request $request)
     {
-        $query = Payment::with(['user.business', 'user.matrimonyProfile']);
-        
-        if ($request->has('status') && $request->status !== '') {
-            $query->where('status', $request->status);
-        }
-
-        if ($request->filled('date_from')) {
-            $query->whereDate('created_at', '>=', $request->date_from);
-        }
-        if ($request->filled('date_to')) {
-            $query->whereDate('created_at', '<=', $request->date_to);
-        }
-
+        $query = $this->filteredPayments($request);
         $payments = $query->get();
         $filename = 'payments_export_' . date('Y-m-d_H-i-s') . '.xlsx';
 
@@ -499,19 +485,7 @@ class PaymentManagementController extends Controller
      */
     public function exportPdf(Request $request)
     {
-        $query = Payment::with(['user.business', 'user.matrimonyProfile']);
-        
-        if ($request->has('status') && $request->status !== '') {
-            $query->where('status', $request->status);
-        }
-
-        if ($request->filled('date_from')) {
-            $query->whereDate('created_at', '>=', $request->date_from);
-        }
-        if ($request->filled('date_to')) {
-            $query->whereDate('created_at', '<=', $request->date_to);
-        }
-
+        $query = $this->filteredPayments($request);
         $payments = $query->latest()->get();
 
         $title = "Payments Export Report";
@@ -523,7 +497,7 @@ class PaymentManagementController extends Controller
                 'user' => $pay->user?->name ?? 'Deleted User',
                 'amount' => 'INR ' . number_format($pay->amount, 2),
                 'method' => ucfirst($pay->payment_method ?? 'N/A'),
-                'purpose' => $pay->purpose ?? 'General',
+                'purpose' => $pay->purpose_label,
                 'status' => ucfirst($pay->status),
                 'date' => $pay->created_at->format('Y-m-d'),
                 'start_date' => $pay->subscription_start_date ? Carbon::parse($pay->subscription_start_date)->format('Y-m-d') : 'N/A',

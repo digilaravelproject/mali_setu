@@ -1,3 +1,4 @@
+@php $whatsAppTemplate = $whatsAppTemplate ?? \App\Models\SystemSetting::getValue('admin_whatsapp_message'); @endphp
 <div class="card-header py-3 d-flex flex-wrap align-items-center justify-content-between gap-2 bg-white">
     <h6 class="m-0 font-weight-bold text-danger d-flex align-items-center"><i class="fas fa-bell me-2"></i> Subscription Expiry Reminders</h6>
     <div class="d-flex align-items-center gap-2">
@@ -14,7 +15,7 @@
     @if(count($expiryReminders))
         <div class="table-responsive"><table class="table table-bordered table-striped table-hover mb-0" style="font-size:.9rem"><thead class="table-light"><tr><th>Type</th><th>User Name</th><th>Contact (Phone)</th><th>Business/Profile Name</th><th>Expiry Date</th><th>Period</th><th class="text-center">Action</th></tr></thead><tbody>
         @foreach($expiryReminders as $reminder)
-            <tr><td><span class="badge {{ $reminder['type']==='Matrimony'?'badge-info':'badge-success' }} text-black">{{ $reminder['type'] }}</span></td><td><strong>{{ $reminder['user_name'] }}</strong></td><td>{{ $reminder['user_phone'] }}</td><td>{{ $reminder['entity_name'] }}</td><td><span class="text-danger font-weight-bold">{{ \Carbon\Carbon::parse($reminder['expiry_date'])->format('M d, Y') }}</span></td><td><span class="badge badge-warning text-black">{{ $reminder['stage_label'] }}</span></td><td class="text-center">@if($reminder['wa_link'] !== '#')<a href="{{ $reminder['wa_link'] }}" target="_blank" rel="noopener" class="btn btn-success btn-sm"><i class="fab fa-whatsapp me-1"></i>Send Reminder</a>@else<span class="text-muted small">No Phone</span>@endif</td></tr>
+            <tr><td><span class="badge {{ $reminder['type']==='Matrimony'?'badge-info':'badge-success' }} text-black">{{ $reminder['type'] }}</span></td><td><strong>{{ $reminder['user_name'] }}</strong></td><td>{{ $reminder['user_phone'] }}</td><td>{{ $reminder['entity_name'] }}</td><td><span class="text-danger font-weight-bold">{{ \Carbon\Carbon::parse($reminder['expiry_date'])->format('M d, Y') }}</span></td><td><span class="badge badge-warning text-black">{{ $reminder['stage_label'] }}</span></td><td class="text-center">@if($reminder['wa_link'] !== '#')@include('admin._whatsapp_action', ['phone' => $reminder['user_phone'], 'recipient' => $reminder['user_name'], 'fallback' => $reminder['wa_link'], 'actionLabel' => 'Send Reminder'])@else<span class="text-muted small">No Phone</span>@endif</td></tr>
         @endforeach
         </tbody></table></div>
     @else

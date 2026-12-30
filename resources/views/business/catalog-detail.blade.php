@@ -69,13 +69,16 @@
                             @csrf
                             <input type="hidden" name="{{ $itemType === 'Product' ? 'product_id' : 'service_id' }}" value="{{ $item->id }}">
                             <div class="mb-3">
+                                <label for="quantity" class="form-label fw-semibold">Quantity</label>
+                                <input id="quantity" name="quantity" type="number" min="1" max="4294967295" step="1" required value="{{ old('quantity', 1) }}" class="form-control mb-2">
+                                @error('quantity')<div class="text-danger small">{{ $message }}</div>@enderror
                                 <label class="form-label fw-semibold">Expected price</label>
                                 <div class="input-group"><span class="input-group-text">₹</span><input type="number" name="price" min="0" step="0.01" value="{{ old('price', $item->cost) }}" class="form-control"></div>
                                 @error('price')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
                             </div>
                             <div class="mb-3">
                                 <label class="form-label fw-semibold">Description / requirement <span class="text-danger">*</span></label>
-                                <textarea name="description" rows="4" maxlength="2000" class="form-control" required placeholder="Describe quantity, requirements, preferred date, or any questions.">{{ old('description') }}</textarea>
+                                <textarea name="description" rows="4" maxlength="2000" class="form-control" required placeholder="Describe requirements, preferred date, or any questions.">{{ old('description') }}</textarea>
                                 @error('description')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
                             </div>
                             <button class="btn btn-primary rounded-3 px-4"><i class="fa-solid fa-paper-plane me-2"></i>Send Enquiry</button>

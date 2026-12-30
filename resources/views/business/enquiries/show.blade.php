@@ -6,6 +6,7 @@
     <div class="glass-card bg-white border shadow-sm p-4 p-lg-5">
         <div class="d-flex justify-content-between flex-wrap gap-3 mb-4">
             <div><span class="badge bg-primary mb-2">{{ class_basename($enquiry->enquirable_type) }}</span><h2 class="fw-bold mb-1">{{ $enquiry->enquirable?->name ?? 'Deleted catalog item' }}</h2><div class="text-secondary">{{ $enquiry->business->business_name }}</div></div>
+            <div><div class="small text-muted">Quantity</div><strong>{{ $enquiry->quantity ?? 'Not specified' }}</strong></div>
             <div class="text-end"><div class="small text-muted">Enquiry price</div><div class="fs-3 fw-bold text-primary">{{ $enquiry->price !== null ? '₹'.number_format($enquiry->price, 2) : 'Not specified' }}</div></div>
         </div>
         <div class="row g-4">

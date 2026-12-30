@@ -26,6 +26,15 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class VolunteerManagementController extends Controller
 {
+    public function localities(int $taluka)
+    {
+        $user = auth()->user();
+        abort_unless($user->hasAdminPermission('volunteers.list') || $user->hasAdminPermission('volunteers.referrals.list'), 403);
+
+        return Locality::where('is_active', true)->where('taluka_id', $taluka)
+            ->orderBy('name')->get(['id', 'name']);
+    }
+
     public function __construct(private readonly NotificationService $notifications) {}
 
     /**
@@ -114,7 +123,7 @@ class VolunteerManagementController extends Controller
                 : null,
         ]);
 
-        return back()->with('success', 'Commission points updated.');
+        return back()->with('success', 'Points updated.');
     }
 
     public function allocateLocation(Request $request, User $user, ReferralService $referrals)
@@ -409,7 +418,7 @@ class VolunteerManagementController extends Controller
             'volunteerUsers' => User::whereHas('volunteerReferralProfile')->orderBy('name')->get(['id', 'name', 'reffral_code']),
             'districts' => District::orderBy('name')->get(),
             'talukas' => Taluka::orderBy('name')->get(),
-            'localities' => Locality::orderBy('name')->get(),
+
         ]);
     }
 

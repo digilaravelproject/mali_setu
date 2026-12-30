@@ -86,7 +86,7 @@ class LocationManagementController extends Controller
             return back()->with('error', 'Location sync failed: '.$exception->getMessage());
         }
 
-        return back()->with('success', number_format($count).' '.str_replace('localities', 'cities', $data['level']).' synchronized successfully.');
+        return back()->with('success', number_format($count).' '.str_replace('localities', 'cities and villages', $data['level']).' synchronized successfully.');
     }
 
     private function applyCommonFilters($query, Request $request): void

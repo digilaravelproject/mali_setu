@@ -394,6 +394,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::delete('/{id}', [MatrimonyManagementController::class, 'destroy'])->name('destroy');
         });
 
+        Route::post('whatsapp-message', [\App\Http\Controllers\Admin\WhatsAppMessageController::class, 'update'])
+            ->name('whatsapp-message.update');
+
         // Payment Management Routes
         Route::prefix('payments')->name('payments.')->group(function () {
             Route::get('/', [PaymentManagementController::class, 'index'])->name('index');
@@ -417,6 +420,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         // Volunteer Management Routes
         Route::prefix('volunteers')->name('volunteers.')->group(function () {
+            Route::get('/localities/{taluka}', [VolunteerManagementController::class, 'localities'])->whereNumber('taluka')->name('localities');
             Route::get('/', [VolunteerManagementController::class, 'index'])->name('index');
             Route::get('/create', [VolunteerManagementController::class, 'create'])->name('create');
             Route::post('/', [VolunteerManagementController::class, 'store'])->name('store');

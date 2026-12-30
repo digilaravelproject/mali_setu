@@ -3,6 +3,8 @@
 @section('title', 'Business Subscriptions')
 
 @section('content')
+@php $whatsAppTemplate = \App\Models\SystemSetting::getValue('admin_whatsapp_message'); @endphp
+@include('admin._whatsapp_editor')
 <div class="container-fluid">
     <div class="card">
         <div class="card-header d-flex justify-content-between align-items-center">
@@ -46,7 +48,7 @@
                                 <td>
                                     <a href="{{ route('admin.payments.transaction.show', $t->id) }}" class="btn btn-sm btn-info" title="View"><i class="fas fa-eye"></i></a>
                                     @if($t->user && $t->user->phone)
-                                        <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $t->user->phone) }}" class="btn btn-sm btn-success" target="_blank" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                                        @include('admin._whatsapp_action', ['phone' => $t->user->phone, 'recipient' => $t->user->name])
                                     @endif
                                 </td>
                             </tr>

@@ -348,6 +348,29 @@
         </div>
     </div>
 </div>
+<section class="card p-3 mt-3">
+    <h4>Product and service enquiries</h4>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th>Date</th><th>From</th><th>Item</th><th>Quantity</th><th>Price</th><th>Description</th></tr></thead>
+            <tbody>
+            @forelse($enquiries as $enquiry)
+                <tr>
+                    <td>{{ $enquiry->created_at?->format('d M Y') }}</td>
+                    <td>{{ $enquiry->user?->name }}</td>
+                    <td>{{ class_basename($enquiry->enquirable_type) }} · {{ $enquiry->enquirable?->name ?? 'Deleted item' }}</td>
+                    <td>{{ $enquiry->quantity ?? 'Not specified' }}</td>
+                    <td>{{ $enquiry->price ?? '—' }}</td>
+                    <td class="text-break">{{ $enquiry->description }}</td>
+                </tr>
+            @empty
+                <tr><td colspan="6">No enquiries yet.</td></tr>
+            @endforelse
+            </tbody>
+        </table>
+    </div>
+    {{ $enquiries->links() }}
+</section>
 @endsection
 
 @section('scripts')

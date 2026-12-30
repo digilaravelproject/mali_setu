@@ -1271,6 +1271,7 @@ class BusinessController extends Controller
         $validated = $request->validate([
             'product_id' => 'nullable|required_without:service_id|integer|exists:products,id',
             'service_id' => 'nullable|required_without:product_id|integer|exists:services,id',
+            'quantity' => 'sometimes|integer|min:1|max:4294967295',
             'price' => 'nullable|numeric|min:0|max:9999999999.99',
             'description' => 'required|string|max:2000',
         ]);
@@ -1286,6 +1287,7 @@ class BusinessController extends Controller
             'business_id' => $item->business_id,
             'enquirable_type' => $item::class,
             'enquirable_id' => $item->id,
+            'quantity' => $validated['quantity'] ?? 1,
             'price' => $validated['price'] ?? $item->cost,
             'description' => $validated['description'],
         ]);
@@ -1295,7 +1297,7 @@ class BusinessController extends Controller
             'business_enquiry',
             'New enquiry for '.$item->name,
             $request->user()->name.' sent an enquiry for '.$item->name.'.',
-            ['enquiry_id' => $enquiry->id, 'business_id' => $item->business_id],
+            ['enquiry_id' => $enquiry->id, 'quantity' => $enquiry->quantity, 'business_id' => $item->business_id],
             '/dashboard/business/enquiries/'.$enquiry->id,
             Notification::PRIORITY_MEDIUM,
             $enquiry,

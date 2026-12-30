@@ -10,10 +10,10 @@ class BusinessEnquiry extends Model
 {
     protected $fillable = [
         'user_id', 'business_id', 'enquirable_type', 'enquirable_id',
-        'price', 'description', 'status',
+        'quantity', 'price', 'description', 'status',
     ];
 
-    protected $casts = ['price' => 'decimal:2'];
+    protected $casts = ['quantity' => 'integer', 'price' => 'decimal:2'];
 
     public function user(): BelongsTo
     {

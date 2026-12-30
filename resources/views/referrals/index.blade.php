@@ -9,7 +9,7 @@
     <div class="row g-3 mb-4">
         <div class="col-md-4"><div class="glass-card h-100"><div class="text-muted small">My referral code</div><div class="fs-3 fw-bold text-primary my-2">{{ $summary['referral_code'] }}</div><button class="btn btn-sm btn-outline-primary" onclick="navigator.clipboard.writeText(@js($summary['referral_code']))">Copy Code</button></div></div>
         <div class="col-md-4"><div class="glass-card h-100"><div class="text-muted small">Users referred</div><div class="fs-3 fw-bold my-2">{{ $summary['total_referrals'] }}</div><div class="small text-muted">All registrations using your code</div></div></div>
-        <div class="col-md-4"><div class="glass-card h-100"><div class="text-muted small">Commission earned</div><div class="fs-3 fw-bold my-2">{{ $summary['total_earned_points'] }} points</div><div class="small text-muted">{{ $summary['commission_points'] }} points for each new referral</div></div></div>
+        <div class="col-md-4"><div class="glass-card h-100"><div class="text-muted small">Points earned</div><div class="fs-3 fw-bold my-2">{{ $summary['total_earned_points'] }} points</div><div class="small text-muted">{{ $summary['commission_points'] }} points for each new referral</div></div></div>
     </div>
     <div class="glass-card mb-4">
         <label class="form-label fw-bold">Referral link</label>

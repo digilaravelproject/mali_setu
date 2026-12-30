@@ -60,8 +60,9 @@ class LocationController extends Controller
             'state_key' => 'required|string|exists:states,external_code',
             'district_key' => 'required|string|exists:districts,external_code',
             'taluka_key' => 'nullable|string|exists:talukas,external_code',
+            'type' => 'nullable|in:city,village',
         ]);
-        $rows = Locality::query()->where('is_active', true)->where('type', 'city')
+        $rows = Locality::query()->where('is_active', true)->when($request->filled('type'), fn ($query) => $query->where('type', $data['type']))
             ->whereHas('taluka.district', fn ($q) => $q->where('external_code', $data['district_key'])
                 ->whereHas('state', fn ($state) => $state->where('external_code', $data['state_key'])))
             ->when($data['taluka_key'] ?? null, fn ($q, $key) => $q->whereHas('taluka', fn ($taluka) => $taluka->where('external_code', $key)))
@@ -71,6 +72,7 @@ class LocationController extends Controller
                 'district_key' => $locality->taluka->district->external_code,
                 'taluka_key' => $locality->taluka->external_code,
                 'city_key' => $locality->external_code,
+                'type' => $locality->type,
                 'name' => $locality->name,
             ]);
 

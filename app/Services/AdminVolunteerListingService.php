@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\District;
-use App\Models\Locality;
 use App\Models\State;
 use App\Models\Taluka;
 use App\Models\User;
@@ -83,7 +82,6 @@ class AdminVolunteerListingService
             'states' => State::where('is_active', true)->orderBy('name')->get(),
             'districts' => District::where('is_active', true)->orderBy('name')->get(),
             'talukas' => Taluka::where('is_active', true)->orderBy('name')->get(),
-            'localities' => Locality::where('is_active', true)->orderBy('name')->get(),
         ];
     }
 }

@@ -12,7 +12,7 @@ class ReferralReportExport implements FromCollection, WithHeadings, WithMapping,
 {
     public function __construct(private readonly Collection $reports) {}
     public function collection(): Collection { return $this->reports; }
-    public function headings(): array { return ['Date', 'Volunteer', 'Volunteer Code', 'Referred User', 'User Type', 'Referral Code', 'Location', 'Commission Points', 'Status']; }
+    public function headings(): array { return ['Date', 'Volunteer', 'Volunteer Code', 'Referred User', 'User Type', 'Referral Code', 'Location', 'Points', 'Status']; }
     public function map($report): array
     {
         $profile = $report->referrer?->volunteerReferralProfile;

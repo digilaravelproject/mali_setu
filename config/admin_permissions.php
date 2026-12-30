@@ -39,6 +39,7 @@ return [
             ]],
             'users' => ['label' => 'User Management', 'icon' => 'users', 'sections' => [
                 'All Users' => [
+                    ['key' => 'whatsapp.manage', 'label' => 'Update WhatsApp message', 'description' => 'Edit the shared message for admin listings.', 'level' => 'action', 'routes' => ['admin.whatsapp-message.update']],
                     ['key' => 'users.list', 'label' => 'List users', 'description' => 'Open and search the user list.', 'level' => 'view', 'routes' => ['admin.users.index', 'admin.users.pending']],
                     ['key' => 'users.view', 'label' => 'View user', 'description' => 'Open an individual user profile.', 'level' => 'view', 'routes' => ['admin.users.show']],
                     ['key' => 'users.create', 'label' => 'Add user', 'description' => 'Create a new user account.', 'level' => 'action', 'routes' => ['admin.users.create', 'admin.users.store']],
@@ -209,13 +210,13 @@ return [
                 'Volunteers' => [
                     ['key' => 'volunteers.list', 'label' => 'List volunteers', 'description' => 'View users, volunteers and their registered users.', 'level' => 'view', 'routes' => ['admin.volunteers.index', 'admin.volunteers.show', 'admin.volunteers.registered-users']],
                     ['key' => 'volunteers.create', 'label' => 'Add volunteer', 'description' => 'Create a volunteer account.', 'level' => 'action', 'routes' => ['admin.volunteers.create', 'admin.volunteers.store']],
-                    ['key' => 'volunteers.manage', 'label' => 'Manage volunteers', 'description' => 'Toggle status, commission and allocated location.', 'level' => 'action', 'routes' => ['admin.volunteers.toggle', 'admin.volunteers.commission', 'admin.volunteers.location']],
+                    ['key' => 'volunteers.manage', 'label' => 'Manage volunteers', 'description' => 'Toggle status, points and allocated location.', 'level' => 'action', 'routes' => ['admin.volunteers.toggle', 'admin.volunteers.commission', 'admin.volunteers.location']],
                     ['key' => 'volunteers.verification', 'label' => 'View verification', 'description' => 'See pending volunteer verification.', 'level' => 'view', 'routes' => ['admin.volunteers.pending', 'admin.volunteers.verification']],
                     ['key' => 'volunteers.moderate', 'label' => 'Approve / reject', 'description' => 'Moderate volunteer profiles.', 'level' => 'action', 'routes' => ['admin.volunteers.approve', 'admin.volunteers.reject']],
                     ['key' => 'volunteers.delete', 'label' => 'Delete volunteer', 'description' => 'Remove a volunteer profile or managed user.', 'level' => 'action', 'routes' => ['admin.volunteers.destroy', 'admin.volunteers.users.destroy']],
                 ],
                 'Referral Reports' => [
-                    ['key' => 'volunteers.referrals.list', 'label' => 'View referral reports', 'description' => 'Search referral history and commission points.', 'level' => 'view', 'routes' => ['admin.volunteers.referral-reports']],
+                    ['key' => 'volunteers.referrals.list', 'label' => 'View referral reports', 'description' => 'Search referral history and points.', 'level' => 'view', 'routes' => ['admin.volunteers.referral-reports']],
                     ['key' => 'volunteers.referrals.export', 'label' => 'Export referral reports', 'description' => 'Download referral reports as Excel or PDF.', 'level' => 'action', 'routes' => ['admin.volunteers.referral-reports.excel', 'admin.volunteers.referral-reports.pdf']],
                 ],
             ]],
