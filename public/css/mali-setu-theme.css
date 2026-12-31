@@ -193,9 +193,18 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Administration shell */
 .ms-admin-shell { background:var(--ms-bg); }
-.ms-admin-shell .sidebar { background:linear-gradient(165deg,#7f1467,#c8006b 58%,#ef1728 100%) !important; box-shadow:14px 0 36px rgba(170,22,135,.12); }
+.ms-admin-shell {
+    --ms-primary: #ce287b;
+    --ms-primary-strong: #b12582;
+    --ms-rose: #e74550;
+    --ms-success: var(--ms-primary);
+    --primary-rgb: 206, 40, 123;
+    --ms-brand-gradient: linear-gradient(135deg, #bd318f, #d32378 42%, #db344c 80%, #ec6539);
+    --ms-brand-gradient-hover: linear-gradient(135deg, #a72581, #c82170 45%, #ce2a45 85%, #d94b2e);
+}
+.ms-admin-shell .sidebar { background:linear-gradient(165deg,#b5358f,#d02679 58%,#d4324c 100%) !important; box-shadow:14px 0 36px rgba(170,22,135,.12); }
 .ms-admin-shell .sidebar-header { border-color:rgba(255,255,255,.1); }
-.ms-admin-shell .sidebar .nav-link { color:rgba(255,255,255,.78) !important; border-radius:12px; }
+.ms-admin-shell .sidebar .nav-link { color:#fff !important; border-radius:12px; }
 .ms-admin-shell .sidebar .nav-link:hover,.ms-admin-shell .sidebar .nav-link.active { color:#fff !important; background:rgba(255,255,255,.11) !important; transform:translateX(4px); }
 .ms-admin-shell .sidebar .nav-link.active { box-shadow:inset 3px 0 0 var(--ms-rose); }
 .ms-admin-shell .main-content { background:radial-gradient(circle at 100% 0,rgba(238,159,50,.08),transparent 28rem),var(--ms-bg); }

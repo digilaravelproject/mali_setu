@@ -3,6 +3,28 @@
 @section('title', 'Contribution Causes')
 @section('page-title', 'Contribution Causes Management')
 
+@push('scripts')
+<script>
+document.querySelectorAll('[data-contribution]').forEach(button => {
+    button.addEventListener('click', async () => {
+        const link = button.dataset.contribution;
+        try {
+            await navigator.clipboard.writeText(link);
+            const label = button.innerHTML;
+            button.disabled = true;
+            button.textContent = 'Copied!';
+            setTimeout(() => {
+                button.innerHTML = label;
+                button.disabled = false;
+            }, 1800);
+        } catch {
+            window.prompt('Copy this contribution link', link);
+        }
+    });
+});
+</script>
+@endpush
+
 @section('content')
 <div class="container-fluid">
     <div class="row">
@@ -194,6 +216,10 @@
                                                 @endif
                                             </td>
                                             <td>
+                                                <button type="button" class="btn btn-sm btn-outline-primary text-nowrap"
+                                                        data-contribution="{{ route('dashboard', ['donate' => 1, 'cause_id' => $cause->id]) }}">
+                                                    <i class="fas fa-link"></i> Copy link
+                                                </button>
                                                 <a href="{{ route('admin.donations.causes.edit', $cause->id) }}" class="btn btn-sm btn-warning">
                                                     <i class="fas fa-edit"></i> Edit
                                                 </a>

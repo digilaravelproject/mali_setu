@@ -191,6 +191,9 @@
                         <i class="fa-solid fa-user-pen text-primary"></i> Edit Profile
                     </button>
                 @endif
+                <a class="navbar-dropdown-item text-decoration-none" href="{{ route('help.index') }}">
+                    <i class="fa-solid fa-circle-question text-primary"></i> Help
+                </a>
                 <button class="navbar-dropdown-item" onclick="selectDropdownTab('change-password')">
                     <i class="fa-solid fa-key text-primary"></i> Security
                 </button>

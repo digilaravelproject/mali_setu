@@ -2,10 +2,12 @@
 
 namespace App\Services;
 
+use App\Models\Notification;
 use App\Models\Referral;
 use App\Models\User;
 use App\Models\VolunteerReferralProfile;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class ReferralService
@@ -41,7 +43,7 @@ class ReferralService
         $referredUser->forceFill(['referred_by_user_id' => $referrer->id])->saveQuietly();
         $profile = $referrer->volunteerReferralProfile;
 
-        return Referral::updateOrCreate(
+        $referral = Referral::updateOrCreate(
             ['referred_user_id' => $referredUser->id],
             [
                 'referrer_user_id' => $referrer->id,
@@ -50,6 +52,43 @@ class ReferralService
                 'status' => $profile && ! $profile->is_active ? 'inactive' : 'active',
             ]
         );
+
+        if ($referral->status === 'active' && $referral->commission_points > 0) {
+            DB::afterCommit(fn () => $this->notifyMilestones($referrer));
+        }
+
+        return $referral;
+    }
+
+    private function notifyMilestones(User $referrer): void
+    {
+        // Serialize claims per volunteer, keeping network calls outside the lock.
+        [$next, $total] = DB::transaction(function () use ($referrer) {
+            $profile = $referrer->volunteerReferralProfile()->lockForUpdate()->firstOrFail();
+            $next = (intdiv((int) $profile->milestone_points, 500) + 1) * 500;
+            $total = (int) $referrer->referralsMade()->where('status', 'active')->sum('commission_points');
+            if ($total >= $next) {
+                $profile->milestone_points = intdiv($total, 500) * 500;
+                $profile->save();
+            }
+
+            return [$next, $total];
+        });
+
+        for ($points = $next; $points <= $total; $points += 500) {
+            app(NotificationService::class)->createNotification(
+                $referrer->id,
+                Notification::TYPE_REFERRAL_MILESTONE,
+                '🎁 Referral points milestone',
+                'Tap to see your points summary.',
+                [
+                    'milestone' => $points,
+                    'total_earned_points' => $total,
+                    'referral_code' => $referrer->reffral_code,
+                ],
+                '/dashboard/referrals'
+            );
+        }
     }
 
     public function activateVolunteer(User $user): VolunteerReferralProfile

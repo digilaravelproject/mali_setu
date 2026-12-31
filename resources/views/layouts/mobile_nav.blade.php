@@ -133,6 +133,11 @@
                     <i class="fa-solid fa-headset text-primary"></i> Contact Support
                 </a>
             </li>
+            <li>
+                <a href="{{ route('help.index') }}" class="drawer-menu-item">
+                    <i class="fa-solid fa-circle-question"></i> Help
+                </a>
+            </li>
             <li class="border-top my-2 pt-2">
                 <!-- Programmatically click on the desktop logout form's submit button to ensure full intercept and contribution features are fired on mobile too -->
                 <a href="#" onclick="event.preventDefault(); document.querySelector('#logout-form button[type=submit]').click();" class="drawer-menu-item text-danger">

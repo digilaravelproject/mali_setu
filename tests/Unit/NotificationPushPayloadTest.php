@@ -25,6 +25,23 @@ class NotificationPushPayloadTest extends TestCase
         }
     }
 
+    public function test_referral_reward_opens_points_summary(): void
+    {
+        $definition = collect(NotificationAction::defaults())->firstWhere('key', Notification::TYPE_REFERRAL_MILESTONE);
+        $action = new NotificationAction($definition);
+        $notification = new Notification([
+            'type' => $action->key, 'data' => ['milestone' => 500], 'action_url' => $action->action_url,
+        ]);
+        $service = (new ReflectionClass(NotificationService::class))->newInstanceWithoutConstructor();
+        $method = (new ReflectionClass(NotificationService::class))->getMethod('pushData');
+        $payload = $method->invoke($service, $notification, new User(), $action);
+        $this->assertTrue($action->push_enabled);
+        $this->assertSame('reward', $payload['icon']);
+        $this->assertSame('points_summary', $payload['screen']);
+        $this->assertSame('/dashboard/referrals', $payload['action_url']);
+        $this->assertStringContainsString('🎁 You reached 500', $action->render($action->title_template, $notification->data));
+    }
+
     public function test_birthday_action_is_visible_and_push_enabled(): void
     {
         $action = collect(NotificationAction::defaults())->firstWhere('key', Notification::TYPE_BIRTHDAY_WISH);

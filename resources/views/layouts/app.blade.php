@@ -1391,7 +1391,7 @@
         document.getElementById('pay-cause-title').innerText = causeJson.title;
         document.getElementById('pay-cause-org').innerText = causeJson.organization || 'Mali Community Fund';
         
-        const cleanDesc = causeJson.description.replace(/(<([^>]+)>)/gi, "");
+        const cleanDesc = (causeJson.description || '').replace(/(<([^>]+)>)/gi, "");
         document.getElementById('pay-cause-desc').innerText = cleanDesc.substring(0, 150) + (cleanDesc.length > 150 ? '...' : '');
         
         // Image
@@ -1508,6 +1508,16 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         @if(request()->routeIs('dashboard') && request()->boolean('donate'))
+        @if(request()->has('cause_id'))
+        @php
+            $linkedCause = $allDonationCauses->firstWhere('id', request()->integer('cause_id'));
+        @endphp
+        @if($linkedCause)
+        openDonationPaymentForm(@js($linkedCause));
+        @else
+        document.getElementById('donationUnavailable').hidden = false;
+        @endif
+        @else
         if (hasSuggestedCause) {
             const list = document.getElementById('donationCausesListModal');
             const close = document.getElementById('causes-modal-skip-btn');
@@ -1519,9 +1529,11 @@
             document.getElementById('donationUnavailable').hidden = false;
         }
         @endif
+        sessionStorage.setItem('donation_causes_prompted', 'true');
+        @endif
 
         // First visit auto open flow
-        if (!sessionStorage.getItem('donation_causes_prompted')) {
+        if (!@js(request()->routeIs('help.*')) && !sessionStorage.getItem('donation_causes_prompted')) {
             setTimeout(() => {
                 triggerDonationSuggestionModal(false);
                 sessionStorage.setItem('donation_causes_prompted', 'true');

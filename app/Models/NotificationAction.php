@@ -51,6 +51,17 @@ class NotificationAction extends Model
             ['key' => Notification::TYPE_BLOG_COMMENT, 'name' => 'New blog comment', 'title_template' => 'New comment on {{blog_title}}', 'body_template' => '{{commenter_name}} commented on your blog.', 'action_url' => '/blogs/{{blog_id}}', 'available_variables' => ['user_name', 'blog_id', 'blog_title', 'comment_id', 'commenter_name'], 'push_enabled' => true, 'payload_template' => ['type' => 'blog', 'event' => 'comment', 'blog_id' => '{{blog_id}}', 'comment_id' => '{{comment_id}}']],
             ['key' => Notification::TYPE_BLOG_REPLY, 'name' => 'New blog reply', 'title_template' => 'New reply on {{blog_title}}', 'body_template' => '{{commenter_name}} replied to your comment.', 'action_url' => '/blogs/{{blog_id}}', 'available_variables' => ['user_name', 'blog_id', 'blog_title', 'comment_id', 'commenter_name'], 'push_enabled' => true, 'payload_template' => ['type' => 'blog', 'event' => 'reply', 'blog_id' => '{{blog_id}}', 'comment_id' => '{{comment_id}}']],
             ['key' => Notification::TYPE_SUBSCRIPTION_EXPIRY_REMINDER, 'name' => 'Subscription expiry reminder', 'title_template' => 'Subscription Expiry Reminder', 'body_template' => 'Your subscription will expire soon.', 'action_url' => '/dashboard/subscriptions', 'available_variables' => ['user_name', 'days_remaining', 'expiry_date']],
+            [
+                'key' => Notification::TYPE_REFERRAL_MILESTONE,
+                'name' => 'Referral points milestone',
+                'description' => 'Sent for every 500 active referral points earned.',
+                'title_template' => '🎁 You reached {{milestone}} referral points!',
+                'body_template' => 'Thank you for growing Mali Setu. Tap to see your points summary.',
+                'action_url' => '/dashboard/referrals',
+                'available_variables' => ['user_name', 'milestone', 'total_earned_points', 'referral_code'],
+                'push_enabled' => true,
+                'payload_template' => ['type' => 'referral_milestone', 'action' => 'points_summary', 'screen' => 'points_summary', 'icon' => 'reward'],
+            ],
             ['key' => Notification::TYPE_BIRTHDAY_WISH, 'name' => 'Automatic birthday wish', 'description' => 'Automatically sent once on the registered user’s birthday.', 'title_template' => 'Happy Birthday, {{user_name}}! 🎉', 'body_template' => 'The Mali Setu family wishes you a wonderful birthday filled with happiness and success.', 'action_url' => '/dashboard', 'available_variables' => ['user_name', 'birthday'], 'push_enabled' => true, 'payload_template' => ['type' => 'birthday', 'event' => 'birthday_wish']],
         ];
     }

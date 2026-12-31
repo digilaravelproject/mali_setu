@@ -125,6 +125,9 @@ Route::get('volunteers/{id}', [VolunteerController::class, 'show'])->whereNumber
 Route::get('referrals/{code}/volunteer', [ReferralController::class, 'volunteer']);
 Route::get('referrals/{code}/share-link', [ReferralController::class, 'shareLink']);
 
+Route::get('videos', [\App\Http\Controllers\HelpVideoController::class, 'index']);
+Route::get('videos/{id}', [\App\Http\Controllers\HelpVideoController::class, 'show'])->whereNumber('id');
+
 // Public donation routes (for browsing)
 Route::prefix('donation')->group(function () {
     Route::get('/causes', [DonationController::class, 'getCauses']);

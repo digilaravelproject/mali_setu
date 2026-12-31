@@ -250,6 +250,10 @@ return [
                     ['key' => 'settings.notifications.settings', 'label' => 'Notification settings', 'description' => 'Change global notification settings.', 'level' => 'action', 'routes' => ['admin.notifications.settings.update']],
                     ['key' => 'settings.notifications.delete', 'label' => 'Delete notification', 'description' => 'Remove a notification action.', 'level' => 'action', 'routes' => ['admin.notifications.destroy']],
                 ],
+                'Videos' => [
+                    ['key' => 'settings.videos.view', 'label' => 'View videos', 'description' => 'List help videos.', 'level' => 'view', 'routes' => ['admin.videos.index']],
+                    ['key' => 'settings.videos.manage', 'label' => 'Manage videos', 'description' => 'Add, edit, publish and delete help videos.', 'level' => 'action', 'routes' => ['admin.videos.create', 'admin.videos.store', 'admin.videos.edit', 'admin.videos.update', 'admin.videos.toggle', 'admin.videos.destroy']],
+                ],
                 'App Version' => [
                     ['key' => 'settings.app_version.view', 'label' => 'View app versions', 'description' => 'See mobile app version requirements.', 'level' => 'view', 'routes' => ['admin.app-versions.index']],
                     ['key' => 'settings.app_version.update', 'label' => 'Update app versions', 'description' => 'Change supported and required versions.', 'level' => 'action', 'routes' => ['admin.app-versions.update']],

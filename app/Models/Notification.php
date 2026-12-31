@@ -102,6 +102,8 @@ class Notification extends Model
 
     const TYPE_SUBSCRIPTION_EXPIRY_REMINDER = 'subscription_expiry_reminder';
 
+    const TYPE_REFERRAL_MILESTONE = 'referral_milestone';
+
     const TYPE_BIRTHDAY_WISH = 'birthday_wish';
 
     // Priority levels
@@ -263,6 +265,7 @@ class Notification extends Model
     public function getIconAttribute()
     {
         $icons = [
+            self::TYPE_REFERRAL_MILESTONE => 'gift',
             self::TYPE_REGISTRATION_APPROVED => 'check-circle',
             self::TYPE_REGISTRATION_REJECTED => 'x-circle',
             self::TYPE_BUSINESS_VERIFIED => 'briefcase',

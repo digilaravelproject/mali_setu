@@ -97,6 +97,8 @@ Route::middleware(['auth', 'redirect.admin'])->group(function () {
     Route::post('/logout', [WebAuthController::class, 'logout'])->name('logout');
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/help', [\App\Http\Controllers\HelpVideoController::class, 'index'])->name('help.index');
+    Route::get('/help/{id}', [\App\Http\Controllers\HelpVideoController::class, 'show'])->whereNumber('id')->name('help.show');
     Route::get('/dashboard/referrals', [ReferralController::class, 'index'])->name('referrals.index');
     Route::get('/dashboard/businesses/search', [DashboardController::class, 'searchDirectoryBusinesses'])->name('dashboard.businesses.search');
     Route::post('/dashboard/profile', [DashboardController::class, 'updateProfile'])->name('dashboard.profile.update');
@@ -538,6 +540,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('profile', [AdminDashboardController::class, 'updateProfile'])->name('profile.update');
 
         // Settings and Reports
+        Route::resource('videos', \App\Http\Controllers\Admin\VideoController::class)->except('show');
+        Route::patch('videos/{video}/toggle', [\App\Http\Controllers\Admin\VideoController::class, 'toggle'])->name('videos.toggle');
+
         Route::get('settings', [AdminDashboardController::class, 'settings'])->name('settings');
         Route::post('settings', [AdminDashboardController::class, 'updateSettings'])->name('settings.update');
         Route::get('support-numbers', [SupportNumberController::class, 'index'])->name('support-numbers.index');

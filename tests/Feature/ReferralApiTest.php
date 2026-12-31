@@ -390,6 +390,52 @@ class ReferralApiTest extends TestCase
         $this->assertSame('2008-11-11', User::findOrFail($userId)->toArray()['dob']);
     }
 
+    public function test_migration_skips_historical_milestones_and_excludes_inactive_points(): void
+    {
+        DB::table('volunteer_referral_profiles')->insert(['user_id' => 1, 'commission_points' => 2]);
+        foreach (['active', 'inactive'] as $i => $status) {
+            DB::table('referrals')->insert([
+                'referrer_user_id' => 1, 'referred_user_id' => 2 + $i, 'referral_code_used' => 'SPONSOR',
+                'commission_points' => 725, 'status' => $status,
+            ]);
+        }
+
+        $migration = require database_path('migrations/2026_12_31_000001_add_referral_milestone.php');
+        $migration->up();
+        $this->assertDatabaseHas('volunteer_referral_profiles', ['user_id' => 1, 'milestone_points' => 725]);
+        $migration->down();
+        $this->assertFalse(Schema::hasColumn('volunteer_referral_profiles', 'milestone_points'));
+    }
+
+    public function test_milestones_are_claimed_once_after_commit_even_when_an_award_crosses_two(): void
+    {
+        (require database_path('migrations/2026_12_31_000001_add_referral_milestone.php'))->up();
+        $owner = DB::table('users')->insertGetId($this->userRow('Sponsor', 's@example.com', '4444444444', 'volunteer', 'SPONSOR'));
+        $profile = \App\Models\VolunteerReferralProfile::create(['user_id' => $owner, 'commission_points' => 499, 'is_active' => true]);
+        $sent = [];
+        $this->mock(\App\Services\NotificationService::class)->shouldReceive('createNotification')
+            ->andReturnUsing(function ($id, $key, $title, $body, $data) use (&$sent) {
+                $sent[] = [$id, $key, $data['milestone']];
+            });
+
+        $service = app(\App\Services\ReferralService::class);
+        foreach ([499, 1, 1001] as $i => $points) {
+            $profile->update(['commission_points' => $points]);
+            $id = DB::table('users')->insertGetId($this->userRow("Member $i", "m$i@example.com", "555555555$i", 'general', "MEM$i"));
+            $member = User::findOrFail($id);
+            DB::beginTransaction();
+            $service->record('SPONSOR', $member);
+            $this->assertCount(max(0, $i - 1), $sent);
+            DB::commit();
+            $service->record('SPONSOR', $member);
+        }
+        $this->assertSame([
+            [$owner, 'referral_milestone', 500],
+            [$owner, 'referral_milestone', 1000],
+            [$owner, 'referral_milestone', 1500],
+        ], $sent);
+    }
+
     private function userRow(string $name, string $email, string $phone, string $type, string $code): array
     {
         return [
