@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\VolunteerDirectoryController;
+
 use App\Http\Controllers\Api\AdminController;
 use App\Http\Controllers\Api\AppleAuthController;
 use App\Http\Controllers\Api\AppVersionController;
@@ -119,6 +121,7 @@ Route::prefix('volunteer')->group(function () {
 });
 Route::get('volunteers', [VolunteerController::class, 'index']);
 Route::get('volunteers/search', [VolunteerController::class, 'search']);
+Route::get('volunteers/{id}/tree', [VolunteerDirectoryController::class, 'api'])->whereNumber('id');
 Route::get('volunteers/{id}', [VolunteerController::class, 'show'])->whereNumber('id');
 
 // Referral code lookup and share endpoints do not expose referred-user PII.

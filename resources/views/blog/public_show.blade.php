@@ -381,7 +381,7 @@
             bottom: 4px;
             left: 4px;
             width: calc(50% - 4px);
-            background: linear-gradient(135deg, #84144f 0%, #aa1262 100%);
+            background: linear-gradient(135deg, #ffdaef, #ffe7cb);
             border-radius: 50px;
             transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
             z-index: 1;
@@ -409,7 +409,7 @@
             gap: 8px;
         }
         .btn-mode-toggle.active {
-            color: #ffffff !important;
+            color: #74244f !important;
         }
         .btn-mode-toggle:focus {
             outline: none;
@@ -511,8 +511,8 @@
             transition: all 0.3s;
         }
         .plan-tabs .nav-link.active {
-            background: linear-gradient(135deg, #84144f 0%, #aa1262 100%) !important;
-            color: #ffffff !important;
+            background: linear-gradient(135deg, #ffdaef, #ffe7cb) !important;
+            color: #74244f !important;
             box-shadow: 0 8px 20px rgba(255, 71, 87, 0.2);
             border-color: transparent;
         }

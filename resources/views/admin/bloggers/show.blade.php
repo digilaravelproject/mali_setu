@@ -20,7 +20,7 @@
                         {{ strtoupper(substr($blogger->name, 0, 1)) }}
                     </div>
                     
-                    <h4 class="fw-bold text-dark mb-1">{{ $blogger->name }}</h4>
+                    <h4 class="fw-bold text-dark mb-1">{{ $blogger->name }} @include('admin._tree_action', ['treeUser' => $blogger])</h4>
                     <span class="badge bg-secondary mb-3">Community Blogger</span>
 
                     <hr class="opacity-10 my-4">

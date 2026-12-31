@@ -19,7 +19,7 @@
     <tbody>@forelse($notifications as $notification)<tr>
         <td>{{ $notifications->firstItem() + $loop->index }}</td>
         <td>{{ $notification->created_at?->format('d M Y, h:i A') }}</td>
-        <td><strong>{{ $notification->user?->name ?? 'Deleted user' }}</strong><div class="small text-muted">{{ $notification->user?->email }}</div></td>
+        <td><strong>{{ $notification->user?->name ?? 'Deleted user' }} @include('admin._tree_action', ['treeUser' => $notification->user])</strong><div class="small text-muted">{{ $notification->user?->email }}</div></td>
         <td>{{ str($notification->type)->replace('_', ' ')->title() }}</td><td>{{ $notification->title }}</td>
         <td>@if($notification->push_sent)<span class="badge text-bg-success">Sent</span>@elseif($notification->push_attempted_at)<span class="badge text-bg-danger">Failed / unsent</span>@else<span class="badge text-bg-secondary">Not attempted</span>@endif</td>
         <td><span class="badge {{ $notification->is_read ? 'text-bg-info' : 'text-bg-light border' }}">{{ $notification->is_read ? 'Read' : 'Unread' }}</span></td>

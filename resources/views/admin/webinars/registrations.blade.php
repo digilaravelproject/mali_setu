@@ -13,7 +13,7 @@
         @php($user = $registration->user)
         <tr>
             <td>{{ $registrations->firstItem() + $loop->index }}</td>
-            <td><div class="d-flex align-items-center gap-2">@if($user?->photo)<img src="{{ asset('storage/'.$user->photo) }}" alt="" class="rounded-circle" style="width:42px;height:42px;object-fit:cover">@else<div class="rounded-circle bg-light d-grid" style="width:42px;height:42px;place-items:center"><i class="fas fa-user text-muted"></i></div>@endif<div><strong>{{ $user?->name ?? 'Deleted user' }}</strong><div class="small text-muted">{{ $user?->email }}</div></div></div></td>
+            <td><div class="d-flex align-items-center gap-2">@if($user?->photo)<img src="{{ asset('storage/'.$user->photo) }}" alt="" class="rounded-circle" style="width:42px;height:42px;object-fit:cover">@else<div class="rounded-circle bg-light d-grid" style="width:42px;height:42px;place-items:center"><i class="fas fa-user text-muted"></i></div>@endif<div><strong>{{ $user?->name ?? 'Deleted user' }} @include('admin._tree_action', ['treeUser' => $user])</strong><div class="small text-muted">{{ $user?->email }}</div></div></div></td>
             <td>{{ $user?->phone ?: '-' }}</td>
             <td>{{ $registration->created_at?->timezone(config('app.webinar_timezone'))->format('d M Y, h:i A') }}</td>
             <td class="text-end">@if($user)<a href="{{ route('admin.users.show',$user->id) }}" class="btn btn-sm btn-outline-primary" title="View details"><i class="fas fa-eye"></i></a>@endif</td>

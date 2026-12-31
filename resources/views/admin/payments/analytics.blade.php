@@ -35,7 +35,7 @@
                             @foreach($topUsers as $user)
                                 <li class="list-group-item d-flex justify-content-between align-items-center">
                                     <div>
-                                        <strong>{{ $user->user->name ?? 'N/A' }}</strong>
+                                        <strong>{{ $user->user->name ?? 'N/A' }} @include('admin._tree_action', ['treeUser' => $user->user])</strong>
                                         <div class="small text-muted">{{ $user->user->email ?? '' }}</div>
                                     </div>
                                     <span>₹{{ number_format($user->total_paid,2) }}</span>

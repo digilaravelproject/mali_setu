@@ -111,7 +111,7 @@
                                     <table class="table table-borderless">
                                         <tr>
                                             <td><strong>Name:</strong></td>
-                                            <td>{{ $payment->user->name }}</td>
+                                            <td>{{ $payment->user->name }} @include('admin._tree_action', ['treeUser' => $payment->user])</td>
                                         </tr>
                                         <tr>
                                             <td><strong>Email:</strong></td>

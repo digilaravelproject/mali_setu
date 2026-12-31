@@ -115,7 +115,7 @@
                                             {{ strtoupper(substr($comment->user->name ?? 'U', 0, 1)) }}
                                         </div>
                                         <div>
-                                            <span class="fw-semibold text-dark">{{ $comment->user->name ?? 'Anonymous' }}</span>
+                                            <span class="fw-semibold text-dark">{{ $comment->user->name ?? 'Anonymous' }} @include('admin._tree_action', ['treeUser' => $comment->user])</span>
                                             <br>
                                             <small class="text-muted" style="font-size: 0.75rem;">{{ $comment->user->email ?? 'N/A' }}</small>
                                         </div>

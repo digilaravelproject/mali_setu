@@ -93,6 +93,83 @@ class VolunteerDirectoryApiTest extends TestCase
         });
     }
 
+    private function assigned(string $name, array $area, bool $volunteer = true, string $status = 'active'): User
+    {
+        $id = DB::table('users')->insertGetId([
+            'name' => $name, 'email' => $name.'@example.test', 'password' => 'secret',
+            'user_type' => $volunteer ? 'volunteer' : 'general',
+        ]);
+        if ($volunteer) {
+            VolunteerProfile::create(['user_id' => $id, 'status' => $status, 'skills' => 'Teaching']);
+        }
+        VolunteerReferralProfile::create(['user_id' => $id] + $area);
+
+        return User::findOrFail($id);
+    }
+
+    public function test_tree_follows_allocations_and_limits_public_results_to_active_volunteers(): void
+    {
+        $state = ['state_id' => State::create(['name' => 'Maharashtra'])->id];
+        $district = $state + ['district_id' => District::create($state + ['name' => 'Latur'])->id];
+        $taluka = $district + ['taluka_id' => Taluka::create($district + ['name' => 'Ahmedpur'])->id];
+        $village = $taluka + ['locality_id' => Locality::create($taluka + ['name' => 'Example Village', 'type' => 'village'])->id];
+        $root = $this->assigned('StateLead', $state);
+        $this->assigned('Peer', $state);
+        $head = $this->assigned('DistrictLead', $district);
+        $sub = $this->assigned('TalukaLead', $taluka);
+        $leaf = $this->assigned('LocalLead', $village);
+        $this->assigned('SecondLocal', $village);
+        $this->assigned('Outside', ['state_id' => State::create(['name' => 'Other'])->id]);
+        $member = $this->assigned('RegularMember', $village, false);
+        $this->assigned('Inactive', $village, true, 'inactive');
+        $unassigned = $this->assigned('Unassigned', []);
+
+        $this->getJson("/api/volunteers/$root->id/tree")->assertOk()->assertJsonPath('total', 4)
+            ->assertJsonPath('data.children.0.area.name', 'Latur')
+            ->assertJsonPath('data.children.0.members.0.id', $head->id)
+            ->assertJsonPath('data.children.0.children.0.children.0.area.type', 'village')
+            ->assertJsonCount(2, 'data.children.0.children.0.children.0.members')
+            ->assertDontSee('Peer')->assertDontSee('RegularMember')->assertDontSee('Inactive')->assertDontSee('email');
+        foreach ([[$head, 3], [$sub, 2], [$leaf, 0], [$unassigned, 0]] as [$person, $total]) {
+            $this->getJson("/api/volunteers/$person->id/tree")->assertOk()->assertJsonPath('total', $total);
+        }
+        $this->getJson("/api/volunteers/$member->id/tree")->assertNotFound();
+        $this->getJson('/api/volunteers/9999/tree')->assertNotFound();
+        $this->actingAs($member)->getJson("/admin/users/$root->id/tree")->assertForbidden();
+        $admin = (new User())->forceFill(['id' => 200, 'user_type' => 'admin', 'name' => 'Admin']);
+        $this->actingAs($admin)->get("/admin/users/$root->id/tree")->assertOk()
+            ->assertSee('RegularMember')->assertSee('DistrictLead')->assertDontSee('Outside');
+
+        $this->view('admin._tree_action', ['treeUser' => $root])
+            ->assertSee(route('admin.users.tree', $root->id));
+        $this->actingAs($member);
+        $this->view('admin._tree_action', ['treeUser' => $root])->assertDontSee('fa-sitemap');
+
+        $head->volunteer->update(['status' => 'inactive']);
+        $this->getJson("/api/volunteers/$root->id/tree")->assertOk()->assertJsonPath('total', 3)
+            ->assertJsonCount(0, 'data.children.0.members')
+            ->assertJsonPath('data.children.0.children.0.members.0.name', 'TalukaLead');
+
+        Schema::create('notifications', function ($table) {
+            $table->id();
+            $table->integer('user_id');
+            $table->boolean('is_read');
+            $table->timestamps();
+        });
+        Schema::create('donation_causes', function ($table) {
+            $table->id();
+            $table->string('status');
+            $table->string('urgency');
+            $table->timestamps();
+        });
+        $member->setRelation('matrimonyProfile', null);
+        $this->actingAs($member)->get('/dashboard/volunteers/directory?'.http_build_query($village))
+            ->assertOk()->assertSee('LocalLead')->assertDontSee('TalukaLead')->assertSee('SecondLocal');
+        $this->get("/dashboard/volunteers/directory/$leaf->id")->assertOk()->assertSee('Teaching');
+        $this->get("/dashboard/volunteers/directory/$root->id/tree")->assertOk()
+            ->assertSee('LocalLead')->assertSee('Example Village')->assertDontSee('Inactive');
+    }
+
     public function test_list_search_and_show_include_details_location_and_referral_count(): void
     {
         $state = State::create(['external_code' => 'MH', 'name' => 'Maharashtra']);

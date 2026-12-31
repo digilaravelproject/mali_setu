@@ -67,7 +67,7 @@
                                             {{ strtoupper(substr($blogger->name, 0, 1)) }}
                                         </div>
                                         <div>
-                                            <h6 class="mb-0 fw-bold text-dark">{{ $blogger->name }}</h6>
+                                            <h6 class="mb-0 fw-bold text-dark">{{ $blogger->name }} @include('admin._tree_action', ['treeUser' => $blogger])</h6>
                                             <span class="small text-muted">{{ $blogger->email }}</span>
                                         </div>
                                     </div>

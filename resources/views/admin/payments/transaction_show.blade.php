@@ -11,7 +11,7 @@
         <div class="card-body">
             <dl class="row">
                 <dt class="col-sm-3">User</dt>
-                <dd class="col-sm-9">{{ $transaction->user->name ?? 'N/A' }} &lt;{{ $transaction->user->email ?? '' }}&gt;</dd>
+                <dd class="col-sm-9">{{ $transaction->user->name ?? 'N/A' }} @include('admin._tree_action', ['treeUser' => $transaction->user]) &lt;{{ $transaction->user->email ?? '' }}&gt;</dd>
 
                 <dt class="col-sm-3">Amount</dt>
                 <dd class="col-sm-9">₹{{ number_format($transaction->amount,2) }}</dd>

@@ -26,7 +26,7 @@
                 <div class="card-body">
                     <div class="mb-3">
                         <label class="text-muted small">Name</label>
-                        <p class="mb-0"><strong>{{ $volunteer->user->name }}</strong></p>
+                        <p class="mb-0"><strong>{{ $volunteer->user->name }} @include('admin._tree_action', ['treeUser' => $volunteer->user])</strong></p>
                     </div>
                     <div class="mb-3">
                         <label class="text-muted small">Email</label>

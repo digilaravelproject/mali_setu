@@ -10,7 +10,7 @@
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <div>
                         <h3 class="card-title">Jobs for {{ $business->business_name }}</h3>
-                        <small class="text-muted">Owner: {{ $business->user->name }} ({{ $business->user->email }})</small>
+                        <small class="text-muted">Owner: {{ $business->user->name }} @include('admin._tree_action', ['treeUser' => $business->user]) ({{ $business->user->email }})</small>
                     </div>
                     <div class="card-tools">
                         <a href="{{ route('admin.businesses.index') }}" class="btn btn-secondary btn-sm">
@@ -119,7 +119,7 @@
                                                             <li class="list-group-item">
                                                                 <div class="d-flex justify-content-between align-items-start">
                                                                     <div>
-                                                                        <strong>{{ $application->user->name ?? 'Unknown' }}</strong>
+                                                                        <strong>{{ $application->user->name ?? 'Unknown' }} @include('admin._tree_action', ['treeUser' => $application->user])</strong>
                                                                         <br>
                                                                         <small>{{ $application->user->email ?? 'No email' }}</small>
                                                                     </div>

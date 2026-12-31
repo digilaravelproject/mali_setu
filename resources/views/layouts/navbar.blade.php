@@ -191,6 +191,9 @@
                         <i class="fa-solid fa-user-pen text-primary"></i> Edit Profile
                     </button>
                 @endif
+                <a class="navbar-dropdown-item text-decoration-none" href="{{ route('volunteers.directory') }}">
+                    <i class="fa-solid fa-people-group text-primary"></i> Volunteers
+                </a>
                 <a class="navbar-dropdown-item text-decoration-none" href="{{ route('help.index') }}">
                     <i class="fa-solid fa-circle-question text-primary"></i> Help
                 </a>

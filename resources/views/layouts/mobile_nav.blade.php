@@ -134,6 +134,11 @@
                 </a>
             </li>
             <li>
+                <a href="{{ route('volunteers.directory') }}" class="drawer-menu-item">
+                    <i class="fa-solid fa-people-group"></i> Volunteers
+                </a>
+            </li>
+            <li>
                 <a href="{{ route('help.index') }}" class="drawer-menu-item">
                     <i class="fa-solid fa-circle-question"></i> Help
                 </a>

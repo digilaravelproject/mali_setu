@@ -61,7 +61,7 @@
                         <tbody>
                             @foreach($users as $user)
                                 <tr>
-                                    <td>{{ $user->name }}</td>
+                                    <td>{{ $user->name }} @include('admin._tree_action', ['treeUser' => $user])</td>
                                     <td>{{ $user->email }}</td>
                                     <td>{{ ucfirst($user->user_type) }}</td>
                                     <td>

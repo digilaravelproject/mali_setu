@@ -36,6 +36,10 @@ class HelpVideo extends Model
     public function mediaUrl(?string $path): ?string
     {
         if ($path && str_starts_with($path, 'help-videos/')) {
+            if (app()->isLocal() && in_array(request()->getHost(), ['localhost', '127.0.0.1', '[::1]'], true)) {
+                return request()->getUriForPath('/storage/'.$path);
+            }
+
             return url(Storage::disk('public')->url($path));
         }
 

@@ -19,7 +19,7 @@
                 @forelse($members as $member)
                     <tr>
                         <td>{{ $members->firstItem() + $loop->index }}</td>
-                        <td class="fw-semibold">{{ $member->first_name }} {{ $member->last_name }}</td>
+                        <td class="fw-semibold">{{ $member->first_name }} {{ $member->last_name }} @include('admin._tree_action', ['treeUser' => $member->user])</td>
                         <td>{{ $member->user->email }}</td>
                         <td>
                             @php($menuLabels = \App\Support\AdminPermissionRegistry::menuLabelsFor($member->permissions ?? []))

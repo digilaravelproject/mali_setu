@@ -40,7 +40,7 @@
                             @foreach($transactions as $t)
                             <tr>
                                 <td>{{ $t->id }}</td>
-                                <td>{{ $t->user->name ?? 'N/A' }}<br><small>{{ $t->user->email ?? '' }}</small></td>
+                                <td>{{ $t->user->name ?? 'N/A' }} @include('admin._tree_action', ['treeUser' => $t->user])<br><small>{{ $t->user->email ?? '' }}</small></td>
                                 <td>₹{{ number_format($t->amount,2) }}</td>
                                 <td>{{ ucfirst($t->status) }}</td>
                                 <td>{{ $t->metadata['plan_id'] ?? '-' }}</td>

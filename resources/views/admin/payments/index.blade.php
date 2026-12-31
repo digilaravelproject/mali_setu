@@ -172,7 +172,7 @@
                                             @endif
                                         </td>
                                         <td>
-                                            {{ $payment->user?->name ?? 'Deleted User' }}
+                                            {{ $payment->user?->name ?? 'Deleted User' }} @include('admin._tree_action', ['treeUser' => $payment->user])
                                             <br>
                                             <small class="text-muted">{{ $payment->user?->email ?? 'N/A' }}</small>
                                         </td>

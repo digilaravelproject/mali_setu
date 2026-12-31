@@ -65,7 +65,7 @@
                                 @forelse($bloggers as $blogger)
                                     <tr>
                                         <td class="ps-4">
-                                            <span class="fw-bold text-dark">{{ $blogger->name }}</span>
+                                            <span class="fw-bold text-dark">{{ $blogger->name }} @include('admin._tree_action', ['treeUser' => $blogger])</span>
                                         </td>
                                         <td>
                                             <span class="text-secondary small">{{ $blogger->email }}</span>

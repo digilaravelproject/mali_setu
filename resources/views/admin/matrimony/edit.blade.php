@@ -95,7 +95,7 @@
 @endphp
 
 <div class="container-fluid px-4">
-    <h1 class="mt-4">Edit Matrimony Profile - {{ $profile->user->name ?? 'Seeker' }}</h1>
+    <h1 class="mt-4">Edit Matrimony Profile - {{ $profile->user->name ?? 'Seeker' }} @include('admin._tree_action', ['treeUser' => $profile->user])</h1>
     <ol class="breadcrumb mb-4">
         <li class="breadcrumb-item"><a href="{{ route('admin.dashboard') }}">Dashboard</a></li>
         <li class="breadcrumb-item"><a href="{{ route('admin.matrimony.index') }}">Matrimony Management</a></li>

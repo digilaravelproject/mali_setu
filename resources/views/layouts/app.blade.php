@@ -1533,7 +1533,7 @@
         @endif
 
         // First visit auto open flow
-        if (!@js(request()->routeIs('help.*')) && !sessionStorage.getItem('donation_causes_prompted')) {
+        if (!@js(request()->routeIs('help.*', 'volunteers.directory', 'volunteers.details', 'volunteers.tree')) && !sessionStorage.getItem('donation_causes_prompted')) {
             setTimeout(() => {
                 triggerDonationSuggestionModal(false);
                 sessionStorage.setItem('donation_causes_prompted', 'true');

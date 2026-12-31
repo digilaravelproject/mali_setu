@@ -136,7 +136,7 @@
                                 <td>
                                     <div class="d-flex align-items-center">
                                         <div>
-                                            <div class="font-weight-bold">{{ $user->name ?? 'N/A' }}</div>
+                                            <div class="font-weight-bold">{{ $user->name ?? 'N/A' }} @include('admin._tree_action', ['treeUser' => $user])</div>
                                             <div class="text-xs text-gray-500">ID: {{ $user->id }}</div>
                                         </div>
                                     </div>

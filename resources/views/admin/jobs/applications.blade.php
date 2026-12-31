@@ -19,7 +19,7 @@
     </form>
     <div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>#</th><th>Candidate</th><th>Job</th><th>Applied On</th><th>Status</th><th>Resume</th><th class="text-end">Action</th></tr></thead><tbody>
     @forelse($applications as $application)<tr>
-        <td>{{ $applications->firstItem() + $loop->index }}</td><td><div class="fw-semibold">{{ $application->user?->name ?? 'Deleted user' }}</div><small class="text-muted">{{ $application->user?->email }}</small></td>
+        <td>{{ $applications->firstItem() + $loop->index }}</td><td><div class="fw-semibold">{{ $application->user?->name ?? 'Deleted user' }} @include('admin._tree_action', ['treeUser' => $application->user])</div><small class="text-muted">{{ $application->user?->email }}</small></td>
         <td><div>{{ $application->jobPosting?->title ?? 'Deleted job' }}</div><small class="text-muted">{{ $application->jobPosting?->business?->business_name }}</small></td>
         <td>{{ $application->applied_at?->format('d M Y') }}</td>
         <td><span class="badge bg-{{ ['pending'=>'warning text-dark','reviewed'=>'info','accepted'=>'success','rejected'=>'danger'][$application->status] ?? 'secondary' }}">{{ ucfirst($application->status) }}</span></td>

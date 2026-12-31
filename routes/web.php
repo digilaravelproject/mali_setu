@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\VolunteerDirectoryController;
+
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminTableExportController;
@@ -197,6 +199,9 @@ Route::middleware(['auth', 'redirect.admin'])->group(function () {
 
     // ── Volunteers Module ─────────────────────────────────────────────────
     Route::prefix('dashboard/volunteers')->name('volunteers.')->group(function () {
+        Route::get('/directory', [VolunteerDirectoryController::class, 'index'])->name('directory');
+        Route::get('/directory/{id}', [VolunteerDirectoryController::class, 'show'])->whereNumber('id')->name('details');
+        Route::get('/directory/{id}/tree', [VolunteerDirectoryController::class, 'tree'])->whereNumber('id')->name('tree');
         Route::get('/', [VolunteerController::class, 'index'])->name('index');
         Route::post('/profile', [VolunteerController::class, 'updateProfile'])->name('profile.update');
         Route::get('/browse', [VolunteerController::class, 'browse'])->name('browse');
@@ -290,6 +295,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         // User Management Routes
         Route::prefix('users')->name('users.')->group(function () {
+            Route::get('/{id}/tree', [VolunteerDirectoryController::class, 'tree'])->whereNumber('id')->name('tree');
             Route::get('/', [UserManagementController::class, 'index'])->name('index');
             Route::get('/pending', [UserManagementController::class, 'pending'])->name('pending');
             Route::get('/create', [UserManagementController::class, 'create'])->name('create');

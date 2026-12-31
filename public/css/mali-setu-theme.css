@@ -1,5 +1,8 @@
 :root {
-    --ms-primary: #d40071;
+    --ms-primary: #b91b65;
+    --ms-tint: linear-gradient(120deg, #ffe2f3, #ffe8eb 58%, #fff0d5);
+    --ms-tint-hover: linear-gradient(120deg, #ffcce9, #ffd7dd 58%, #ffe2b5);
+    --ms-on-tint: #74244f;
     --ms-primary-strong: #a71983;
     --ms-primary-soft: #fff0f6;
     --ms-rose: #ef1728;
@@ -194,7 +197,7 @@ h1, h2, h3, h4, h5, h6 {
 /* Administration shell */
 .ms-admin-shell { background:var(--ms-bg); }
 .ms-admin-shell {
-    --ms-primary: #ce287b;
+    --ms-primary: #b91b65;
     --ms-primary-strong: #b12582;
     --ms-rose: #e74550;
     --ms-success: var(--ms-primary);
@@ -202,10 +205,11 @@ h1, h2, h3, h4, h5, h6 {
     --ms-brand-gradient: linear-gradient(135deg, #bd318f, #d32378 42%, #db344c 80%, #ec6539);
     --ms-brand-gradient-hover: linear-gradient(135deg, #a72581, #c82170 45%, #ce2a45 85%, #d94b2e);
 }
-.ms-admin-shell .sidebar { background:linear-gradient(165deg,#b5358f,#d02679 58%,#d4324c 100%) !important; box-shadow:14px 0 36px rgba(170,22,135,.12); }
+.ms-admin-shell .sidebar { background:linear-gradient(165deg,#fff5fb,#ffdeee 55%,#ffe9d9) !important; box-shadow:14px 0 36px rgba(170,22,135,.12); }
 .ms-admin-shell .sidebar-header { border-color:rgba(255,255,255,.1); }
-.ms-admin-shell .sidebar .nav-link { color:#fff !important; border-radius:12px; }
-.ms-admin-shell .sidebar .nav-link:hover,.ms-admin-shell .sidebar .nav-link.active { color:#fff !important; background:rgba(255,255,255,.11) !important; transform:translateX(4px); }
+.ms-admin-shell .sidebar-brand { color:var(--ms-primary); }
+.ms-admin-shell .sidebar .nav-link { color:var(--ms-on-tint) !important; border-radius:12px; }
+.ms-admin-shell .sidebar .nav-link:hover,.ms-admin-shell .sidebar .nav-link.active { color:#a80e57 !important; background:#fff !important; transform:translateX(4px); }
 .ms-admin-shell .sidebar .nav-link.active { box-shadow:inset 3px 0 0 var(--ms-rose); }
 .ms-admin-shell .main-content { background:radial-gradient(circle at 100% 0,rgba(238,159,50,.08),transparent 28rem),var(--ms-bg); }
 .ms-admin-shell .top-header { background:rgba(255,255,255,.94); border-bottom:1px solid var(--ms-border); box-shadow:0 8px 28px rgba(170,22,135,.07); backdrop-filter:blur(16px); }
@@ -362,4 +366,71 @@ h1, h2, h3, h4, h5, h6 {
     .ms-card-media { aspect-ratio:16/9; }
     .table-responsive .table { min-width:720px; }
     .ms-app-shell .card-body { padding:1rem; }
+}
+
+/* Light logo colours for controls and large surfaces. Keep saturated accents on text and progress bars. */
+body :is(.btn-primary, .btn-success, .btn-outline-success, .btn-outline-primary:hover, .apply-filter-btn, .quick-btn,
+          .nav-pills .nav-link.active, .page-item.active .page-link, .page-link.active) {
+    background: var(--ms-tint) !important;
+    color: var(--ms-on-tint) !important;
+    border-color: #f4b8d3 !important;
+    box-shadow: 0 3px 9px #b91b6510;
+}
+body :is(.btn-primary, .btn-success, .btn-outline-success, .btn-outline-primary):hover {
+    background: var(--ms-tint-hover) !important;
+    color: #641541 !important;
+}
+body :is(.bg-primary, .bg-success, .text-bg-success, .welcome-banner, .ms-cta, .ms-footer, .premium-gradient-card, .blog-category-picker-icon,
+         .ms-section-dark, .ms-floating-card i, .stats-icon, .auth-banner):not(.progress-bar),
+.ms-app-shell .quick-icon-square[style*="--ms-brand-gradient"],
+.ms-app-shell [style*="background: linear-gradient(135deg, var(--primary)"] {
+    background: var(--ms-tint) !important;
+    color: var(--ms-on-tint) !important;
+}
+body :is(.bg-primary, .bg-success, .text-bg-success, .welcome-banner, .ms-cta, .ms-section-dark,
+         .ms-footer, .premium-gradient-card, .auth-banner, .btn-primary, .btn-success, .stats-icon)
+    :is(.text-white, .text-white-50, h1, h2, h3, h4, p, i),
+.ms-footer a { color: var(--ms-on-tint) !important; }
+.ms-footer a:hover { color: var(--ms-primary) !important; }
+.ms-app-shell .quick-icon-square[style*="--ms-brand-gradient"] i { color:var(--ms-on-tint) !important; }
+.ms-app-shell .btn-primary:focus-visible { outline:3px solid var(--ms-primary) !important; }
+.ms-admin-shell .area-action { display:inline-grid; place-items:center; padding:.4rem; min-width:34px; min-height:34px; margin-inline:3px; }
+
+/* Geographic hierarchy */
+.area-tree { overflow:auto; padding:24px 16px; background:#fff9fc; border:1px solid #f1d8e6; border-radius:22px; }
+.area-root { min-width:100%; width:max-content; margin:auto; }
+.area-node {
+    width:230px; padding:14px; margin:auto; display:grid; gap:5px; position:relative;
+    border-radius:16px; background:white; border:1px solid #ebc2d7; color:#452138;
+    text-align:center; overflow-wrap:anywhere; box-shadow:var(--ms-shadow-sm);
+}
+.area-root > .area-node { background:var(--ms-tint); }
+summary.area-node { cursor:pointer; list-style:none; padding-bottom:24px; }
+summary.area-node::-webkit-details-marker { display:none; }
+summary.area-node:is(:hover,:focus-visible) { outline:2px solid var(--ms-primary); }
+summary.area-node::after {
+    content:'+'; position:absolute; bottom:-10px; left:calc(50% - 11px); z-index:1;
+    width:22px; line-height:22px; background:#a11960; color:white; border-radius:50%;
+}
+details[open] > summary.area-node::after { content:'−'; }
+.area-label { font-size:.78rem; font-weight:800; color:#ad185f; }
+.area-member { border-top:1px solid #f2e0e9; padding-top:7px; font-size:.9rem; }
+.area-member i { color:#b4246d; }
+.area-branches { display:flex; justify-content:center; list-style:none; margin:0; padding:22px 0 0; position:relative; }
+.area-branches > li { position:relative; padding:22px 8px 0; }
+.area-branches::before, .area-branches > li::before {
+    content:''; position:absolute; left:50%; top:0; height:22px; border-left:2px solid #dfa6c1;
+}
+.area-branches > li:not(:only-child)::after {
+    content:''; position:absolute; top:0; left:0; right:0; border-top:2px solid #dfa6c1;
+}
+.area-branches > li:first-child::after { left:50%; }
+.area-branches > li:last-child::after { right:50%; }
+@media(max-width:768px) {
+    .area-root { width:100%; }
+    .area-node { width:100%; }
+    .area-branches { display:block; padding:0 0 0 12px; margin-left:4px; border-left:2px solid #dfa6c1; }
+    .area-branches > li { padding:22px 0 0; }
+    .area-branches::before, .area-branches > li::after { display:none; }
+    .area-branches > li::before { left:-12px; top:50px; width:12px; height:0; border-top:2px solid #dfa6c1; }
 }

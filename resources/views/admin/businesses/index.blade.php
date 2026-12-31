@@ -124,7 +124,7 @@
                                         <small class="text-muted">{{ Str::limit($business->description, 50) }}</small>
                                     </td>
                                     <td>
-                                        {{ $business->user->name }}
+                                        {{ $business->user->name }} @include('admin._tree_action', ['treeUser' => $business->user])
                                         <br>
                                         <small class="text-muted">{{ $business->user->email }}</small>
                                     </td>

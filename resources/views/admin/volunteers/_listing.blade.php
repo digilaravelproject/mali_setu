@@ -51,7 +51,7 @@
             <td>{{ $volunteers->firstItem()+$loop->index }}</td>
             <td><strong>{{ $user->reffral_code }}</strong></td>
             <td><div class="d-flex align-items-center gap-2">@if($user->photo)<img src="{{ asset('storage/'.$user->photo) }}" class="user-avatar" alt="">@else<div class="user-avatar d-grid" style="place-items:center"><i class="fas fa-user text-muted"></i></div>@endif<div><strong>{{ $user->name }}</strong><div class="small text-muted">{{ $user->phone }}</div></div></div></td>
-            <td>{{ $user->referrer?->name ?? 'Direct registration' }}</td>
+            <td>{{ $user->referrer?->name ?? 'Direct registration' }} @include('admin._tree_action', ['treeUser' => $user->referrer])</td>
             <td><span class="badge text-bg-light border">{{ ucfirst($user->user_type) }}</span></td>
             <td>{{ $location ?: 'Not allocated' }}</td>
             <td><a href="{{ route('admin.volunteers.registered-users',$user) }}" class="fw-bold">{{ $user->referrals_made_count }}</a></td>
@@ -61,7 +61,7 @@
                 <button class="btn btn-sm btn-outline-primary" title="Assign points" data-bs-toggle="modal" data-bs-target="#commissionModal" data-user-id="{{ $user->id }}" data-user-name="{{ $user->name }}" data-mode="{{ $rp?->commission_mode ?? 'default' }}" data-default="{{ $rp?->commission_points ?? 0 }}" data-general="{{ data_get($rp?->role_commission_points, 'general', $rp?->commission_points ?? 0) }}" data-matrimony="{{ data_get($rp?->role_commission_points, 'matrimony', $rp?->commission_points ?? 0) }}" data-business="{{ data_get($rp?->role_commission_points, 'business', $rp?->commission_points ?? 0) }}" data-volunteer="{{ data_get($rp?->role_commission_points, 'volunteer', $rp?->commission_points ?? 0) }}"><i class="fas fa-coins"></i></button>
                 <form method="POST" action="{{ route('admin.volunteers.toggle',$user) }}">@csrf @method('PATCH')<button class="btn btn-sm {{ $effectiveStatus==='active'?'btn-outline-success':'btn-outline-secondary' }}" title="Active / inactive"><i class="fas fa-toggle-{{ $effectiveStatus==='active'?'on':'off' }}"></i></button></form>
                 <button class="btn btn-sm btn-outline-danger" title="Allocate location" data-bs-toggle="modal" data-bs-target="#locationModal" data-user-id="{{ $user->id }}" data-state="{{ $rp?->state_id ?? $rp?->district?->state_id }}" data-district="{{ $rp?->district_id }}" data-taluka="{{ $rp?->taluka_id }}" data-locality="{{ $rp?->locality_id }}"><i class="fas fa-location-dot"></i></button>
-                <a href="{{ route('admin.users.show',$user) }}" class="btn btn-sm btn-outline-secondary" title="View"><i class="fas fa-eye"></i></a>
+                @include('admin._tree_action', ['treeUser' => $user]) <a href="{{ route('admin.users.show',$user) }}" class="btn btn-sm btn-outline-secondary" title="View"><i class="fas fa-eye"></i></a>
                 <a href="{{ route('admin.users.edit',$user) }}" class="btn btn-sm btn-outline-primary" title="Edit"><i class="fas fa-pen"></i></a>
                 <form method="POST" action="{{ route('admin.volunteers.users.destroy',$user) }}" onsubmit="return confirm('Delete this user permanently?')">@csrf @method('DELETE')<button class="btn btn-sm btn-outline-danger" title="Delete"><i class="fas fa-trash"></i></button></form>
             </div></td>

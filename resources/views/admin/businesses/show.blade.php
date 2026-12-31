@@ -297,7 +297,7 @@
                         </form>
                     @endif
                     
-                    <a href="{{ route('admin.users.show', $business->user->id) }}" class="btn btn-info btn-block mb-2 w-100">
+                    @include('admin._tree_action', ['treeUser' => $business->user]) <a href="{{ route('admin.users.show', $business->user->id) }}" class="btn btn-info btn-block mb-2 w-100">
                         <i class="fas fa-user"></i> View Owner
                     </a>
                     
@@ -357,7 +357,7 @@
             @forelse($enquiries as $enquiry)
                 <tr>
                     <td>{{ $enquiry->created_at?->format('d M Y') }}</td>
-                    <td>{{ $enquiry->user?->name }}</td>
+                    <td>{{ $enquiry->user?->name }} @include('admin._tree_action', ['treeUser' => $enquiry->user])</td>
                     <td>{{ class_basename($enquiry->enquirable_type) }} · {{ $enquiry->enquirable?->name ?? 'Deleted item' }}</td>
                     <td>{{ $enquiry->quantity ?? 'Not specified' }}</td>
                     <td>{{ $enquiry->price ?? '—' }}</td>

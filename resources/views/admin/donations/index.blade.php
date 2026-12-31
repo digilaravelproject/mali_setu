@@ -142,7 +142,7 @@
                                             <td>
                                                 <div class="d-flex align-items-center">
                                                     <div>
-                                                        <strong>{{ $donation->user->name ?? 'N/A' }}</strong><br>
+                                                        <strong>{{ $donation->user->name ?? 'N/A' }} @include('admin._tree_action', ['treeUser' => $donation->user])</strong><br>
                                                         <small class="text-muted">{{ $donation->user->email ?? 'N/A' }}</small>
                                                     </div>
                                                 </div>

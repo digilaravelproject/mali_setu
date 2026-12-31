@@ -265,6 +265,7 @@
                                 </td>
                                 <td>
                                     <div class="btn-group" role="group">
+                                        @include('admin._tree_action', ['treeUser' => $user])
                                         <button type="button" class="btn btn-info btn-sm" 
                                                 onclick="viewUser({{ $user->id }})" 
                                                 data-toggle="tooltip" title="View Details">

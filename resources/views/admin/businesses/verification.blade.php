@@ -111,7 +111,7 @@
                                             <br>
                                             <small class="text-muted">{{ $business->business_description }}</small>
                                         </td>
-                                        <td>{{ $business->user->name }}</td>
+                                        <td>{{ $business->user->name }} @include('admin._tree_action', ['treeUser' => $business->user])</td>
                                         <td>{{ $business->user->email }}</td>
                                         <td>
                                             <span class="badge badge-info text-black">{{ ucfirst($business->business_type) }}</span>

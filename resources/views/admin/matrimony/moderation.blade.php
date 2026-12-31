@@ -137,7 +137,7 @@
                                 <td>
                                     <div class="d-flex align-items-center">
                                         <div>
-                                            <div class="font-weight-bold">{{ $profile->user->name ?? 'N/A' }}</div>
+                                            <div class="font-weight-bold">{{ $profile->user->name ?? 'N/A' }} @include('admin._tree_action', ['treeUser' => $profile->user])</div>
                                             <div class="text-xs text-gray-500">{{ $profile->user->email ?? 'N/A' }}</div>
                                             <div class="text-xs text-gray-500">ID: {{ $profile->id }}</div>
                                             @if($profile->approval_status === 'approved')

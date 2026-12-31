@@ -27,7 +27,7 @@
                             <img src="{{ asset('default-avatar.png') }}" alt="Default profile photo" class="rounded-circle shadow-sm border bg-white" style="width:120px;height:120px;object-fit:cover;flex:0 0 120px;">
                         @endif
                         <div class="text-center text-sm-start pt-sm-2">
-                            <h4 class="mb-1">{{ $user->name }}</h4>
+                            <h4 class="mb-1">{{ $user->name }}</h4> @include('admin._tree_action', ['treeUser' => $user])
                             <div class="text-muted mb-2">{{ $user->email }}</div>
                             <span class="badge bg-info me-1">{{ ucfirst($user->user_type) }}</span>
                             <span class="badge {{ $user->status === 'active' ? 'bg-success' : 'bg-secondary' }}">{{ ucfirst($user->status) }}</span>
@@ -132,7 +132,7 @@
                                             ])->filter()->implode(', ');
                                         @endphp
                                         <table class="table table-borderless mb-0">
-                                            <tr><td><strong>Name:</strong></td><td>{{ $user->referrer->name }}</td></tr>
+                                            <tr><td><strong>Name:</strong></td><td>{{ $user->referrer->name }} @include('admin._tree_action', ['treeUser' => $user->referrer])</td></tr>
                                             <tr><td><strong>Referral Code:</strong></td><td>{{ $user->referrer->reffral_code ?? 'N/A' }}</td></tr>
                                             <tr><td><strong>Mobile Number:</strong></td><td>{{ $user->referrer->phone ?? 'N/A' }}</td></tr>
                                             <tr>

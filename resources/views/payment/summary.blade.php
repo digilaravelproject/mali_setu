@@ -170,9 +170,9 @@
         }
 
         .btn-back {
-            background: linear-gradient(135deg, #84144f 0%, #aa1262 100%);
+            background: linear-gradient(135deg, #ffdaef, #ffe7cb);
             border: none;
-            color: #fff;
+            color: #74244f;
             padding: 14px 32px;
             font-size: 1rem;
             font-weight: 700;
@@ -190,7 +190,7 @@
         .btn-back:hover {
             transform: translateY(-3px);
             box-shadow: 0 12px 24px rgba(132, 20, 79, 0.3);
-            color: #fff;
+            color: #74244f;
         }
 
         .btn-back:active {

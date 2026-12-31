@@ -27,7 +27,7 @@
  @endphp
  <tr>
   <td>{{ $conversations->firstItem()+$loop->index }}</td>
-  <td><div class="chat-members"><img class="chat-avatar" src="{{ $firstPhoto }}" alt=""><img class="chat-avatar" src="{{ $secondPhoto }}" alt=""><div class="ms-2"><strong>{{ $firstProfile?->candidate_name ?: ($conversation->user1?->name ?? 'Deleted user') }}</strong><span class="text-muted mx-1">&amp;</span><strong>{{ $secondProfile?->candidate_name ?: ($conversation->user2?->name ?? 'Deleted user') }}</strong></div></div></td>
+  <td><div class="chat-members"><img class="chat-avatar" src="{{ $firstPhoto }}" alt=""><img class="chat-avatar" src="{{ $secondPhoto }}" alt=""><div class="ms-2"><strong>{{ $firstProfile?->candidate_name ?: ($conversation->user1?->name ?? 'Deleted user') }}</strong> @include('admin._tree_action', ['treeUser' => $conversation->user1])<span class="text-muted mx-1">&amp;</span><strong>{{ $secondProfile?->candidate_name ?: ($conversation->user2?->name ?? 'Deleted user') }}</strong> @include('admin._tree_action', ['treeUser' => $conversation->user2])</div></div></td>
   <td><div class="text-truncate" style="max-width:380px">{{ $last?->message_text ?: ($last?->message ?: 'No messages') }}</div><div class="small text-muted">{{ $last?->sender?->name }}</div></td>
   <td><span class="badge text-bg-light border">{{ $conversation->messages_count }}</span></td>
   <td class="text-nowrap">{{ $conversation->last_message_at?->format('d M Y, h:i A') ?: '-' }}</td>

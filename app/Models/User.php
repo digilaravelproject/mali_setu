@@ -139,6 +139,11 @@ class User extends Authenticatable
             && (! Schema::hasTable('admin_team_members') || ! $this->adminTeamMember()->exists());
     }
 
+    public function canViewAreaTree(): bool
+    {
+        return once(fn () => $this->hasAdminPermission('users.list') || $this->hasAdminPermission('volunteers.list'));
+    }
+
     public function hasAdminPermission(string $permission): bool
     {
         if ($this->isSuperAdmin()) {

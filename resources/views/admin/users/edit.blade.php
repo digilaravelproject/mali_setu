@@ -8,7 +8,7 @@
         <div class="col-12">
             <div class="card shadow mb-4">
                 <div class="card-header d-flex justify-content-between align-items-center py-3">
-                    <h5 class="m-0 font-weight-bold text-primary">Edit User - {{ $user->name }}</h5>
+                    <h5 class="m-0 font-weight-bold text-primary">Edit User - {{ $user->name }} @include('admin._tree_action', ['treeUser' => $user])</h5>
                     <div class="card-tools">
                         <a href="{{ route('admin.users.show', $user->id) }}" class="btn btn-secondary btn-sm shadow-sm mr-2">
                             <i class="fas fa-eye"></i> View User

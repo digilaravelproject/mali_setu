@@ -111,7 +111,7 @@
                             </div>
                             <div class="flex-grow-1">
                                 <div class="d-flex align-items-center justify-content-between mb-1">
-                                    <h6 class="mb-0 fw-bold text-dark" style="font-size: 0.95rem;">{{ $comment->user->name ?? 'Anonymous' }}</h6>
+                                    <h6 class="mb-0 fw-bold text-dark" style="font-size: 0.95rem;">{{ $comment->user->name ?? 'Anonymous' }} @include('admin._tree_action', ['treeUser' => $comment->user])</h6>
                                     <span class="text-muted small" style="font-size: 0.75rem;">{{ $comment->created_at->diffForHumans() }}</span>
                                 </div>
                                 <p class="text-secondary small mb-2" style="white-space: pre-line;">{{ $comment->comment }}</p>
@@ -137,7 +137,7 @@
                                     <div class="flex-grow-1">
                                         <div class="d-flex align-items-center justify-content-between mb-1">
                                             <div class="d-flex align-items-center gap-2 flex-wrap">
-                                                <h6 class="mb-0 fw-bold text-dark" style="font-size: 0.85rem;">{{ $reply->user->name ?? 'Anonymous' }}</h6>
+                                                <h6 class="mb-0 fw-bold text-dark" style="font-size: 0.85rem;">{{ $reply->user->name ?? 'Anonymous' }} @include('admin._tree_action', ['treeUser' => $reply->user])</h6>
                                                 @if($reply->user_id === $blog->user_id)
                                                     <span class="badge bg-primary text-white" style="font-size: 0.65rem; border-radius: 4px; padding: 2px 6px;">Author</span>
                                                 @endif

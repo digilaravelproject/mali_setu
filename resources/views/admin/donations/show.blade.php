@@ -17,7 +17,7 @@
                         <div class="col-md-6">
                             <h5 class="text-muted">Donor Information</h5>
                             <p class="mb-2">
-                                <strong>Name:</strong> {{ $donation->user->name ?? 'N/A' }}
+                                <strong>Name:</strong> {{ $donation->user->name ?? 'N/A' }} @include('admin._tree_action', ['treeUser' => $donation->user])
                             </p>
                             <p class="mb-2">
                                 <strong>Email:</strong> {{ $donation->user->email ?? 'N/A' }}

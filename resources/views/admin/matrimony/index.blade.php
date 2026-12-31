@@ -120,7 +120,7 @@
                                 <tr>
                                     <td>{{ $profile->id }}</td>
                                     <td>
-                                        <strong>{{ $profile->user->name }}</strong>
+                                        <strong>{{ $profile->user->name }} @include('admin._tree_action', ['treeUser' => $profile->user])</strong>
                                         <br>
                                         <small class="text-muted">{{ $profile->user->email }}</small>
                                     </td>

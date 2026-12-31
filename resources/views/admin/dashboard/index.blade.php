@@ -187,7 +187,7 @@
                                 <tbody>
                                     @foreach($recentUsers as $user)
                                     <tr>
-                                        <td>{{ $user->name }}</td>
+                                        <td>{{ $user->name }} @include('admin._tree_action', ['treeUser' => $user])</td>
                                         <td>
                                             <span class="badge badge-secondary text-black">{{ ucfirst($user->user_type) }}</span>
                                         </td>
@@ -236,7 +236,7 @@
                                     @foreach($recentBusinesses as $business)
                                     <tr>
                                         <td>{{ $business->business_name }}</td>
-                                        <td>{{ $business->user->name }}</td>
+                                        <td>{{ $business->user->name }} @include('admin._tree_action', ['treeUser' => $business->user])</td>
                                         <td>
                                             @if($business->verification_status === 'approved')
                                                 <span class="badge badge-success text-black">Approved</span>
@@ -284,7 +284,7 @@
                                 <tbody>
                                     @foreach($recentTransactions as $transaction)
                                     <tr>
-                                        <td>{{ $transaction->user->name }}</td>
+                                        <td>{{ $transaction->user->name }} @include('admin._tree_action', ['treeUser' => $transaction->user])</td>
                                         <td>
                                             <span class="badge badge-info text-black">{{ ucfirst(str_replace('_', ' ', $transaction->purpose)) }}</span>
                                         </td>
@@ -322,7 +322,7 @@
                                 <tbody>
                                 @foreach($birthdayUsers as $birthdayUser)
                                     <tr>
-                                        <td><div class="d-flex align-items-center gap-2">@if($birthdayUser->photo)<img class="birthday-user-avatar" src="{{ asset('storage/'.$birthdayUser->photo) }}" alt="{{ $birthdayUser->name }}">@else<img class="birthday-user-avatar" src="{{ asset('default-avatar.png') }}" alt="">@endif<div><strong>{{ $birthdayUser->name }}</strong><div class="small text-muted">{{ $birthdayUser->email }}</div></div></div></td>
+                                        <td><div class="d-flex align-items-center gap-2">@if($birthdayUser->photo)<img class="birthday-user-avatar" src="{{ asset('storage/'.$birthdayUser->photo) }}" alt="{{ $birthdayUser->name }}">@else<img class="birthday-user-avatar" src="{{ asset('default-avatar.png') }}" alt="">@endif<div><strong>{{ $birthdayUser->name }} @include('admin._tree_action', ['treeUser' => $birthdayUser])</strong><div class="small text-muted">{{ $birthdayUser->email }}</div></div></div></td>
                                         <td><span class="badge badge-secondary text-black">{{ ucfirst($birthdayUser->user_type) }}</span></td>
                                         <td class="text-nowrap">{{ $birthdayUser->phone ?: 'N/A' }}</td>
                                         <td class="text-center">@include('admin._whatsapp_action', [

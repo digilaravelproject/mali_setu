@@ -106,7 +106,7 @@
                             @foreach($pendingVolunteers as $volunteer)
                             <tr>
                                 <td>
-                                    <strong>{{ $volunteer->user->name }}</strong>
+                                    <strong>{{ $volunteer->user->name }} @include('admin._tree_action', ['treeUser' => $volunteer->user])</strong>
                                 </td>
                                 <td>{{ $volunteer->user->email }}</td>
                                 <td>{{ $volunteer->location ?? 'N/A' }}</td>
