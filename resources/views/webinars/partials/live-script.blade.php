@@ -82,10 +82,9 @@
     let activeMenu;
     function closeMenu() {
         if (!activeMenu) return;
-        const {wrap, trigger, menu} = activeMenu;
+        const {trigger, menu} = activeMenu;
         trigger.setAttribute('aria-expanded', 'false');
-        menu.classList.remove('show');
-        wrap.appendChild(menu);
+        menu.remove();
         activeMenu = null;
     }
 
@@ -94,10 +93,16 @@
         const {trigger, menu} = activeMenu;
         if (!trigger.isConnected) return closeMenu();
         const rect = trigger.getBoundingClientRect();
-        const width = menu.offsetWidth, height = menu.offsetHeight;
-        const top = rect.top >= height + 12 ? rect.top - height - 6 : rect.bottom + 6;
-        menu.style.left = Math.max(8, Math.min(rect.right - width, innerWidth - width - 8)) + 'px';
-        menu.style.top = Math.max(8, Math.min(top, innerHeight - height - 8)) + 'px';
+        const viewport = document.documentElement;
+        if (rect.bottom <= 0 || rect.top >= viewport.clientHeight) return closeMenu();
+        const width = menu.offsetWidth;
+        const height = menu.scrollHeight + menu.offsetHeight - menu.clientHeight;
+        const above = rect.top - 14;
+        const below = viewport.clientHeight - rect.bottom - 14;
+        const openAbove = above >= height || above >= below;
+        menu.style.maxHeight = Math.max(0, openAbove ? above : below) + 'px';
+        menu.style.left = Math.max(8, Math.min(rect.right - width, viewport.clientWidth - width - 8)) + 'px';
+        menu.style.top = (openAbove ? rect.top - menu.offsetHeight - 6 : rect.bottom + 6) + 'px';
     }
 
     document.addEventListener('click', event => {
@@ -116,7 +121,7 @@
     function moderationMenu(userId) {
         const wrap = document.createElement('div'); wrap.className = 'dropdown participant-menu';
         wrap.innerHTML = `<button class="btn btn-sm btn-dark rounded-circle" type="button" aria-expanded="false" aria-label="Participant controls"><i class="fas fa-ellipsis-vertical"></i></button>
-            <ul class="dropdown-menu meet-actions">
+            <ul class="participant-controls-menu">
               <li><button class="dropdown-item" data-control="mute_audio"><i class="fas fa-microphone-slash me-2"></i>Mute participant</button></li>
               <li><button class="dropdown-item" data-control="disable_video"><i class="fas fa-video-slash me-2"></i>Turn off camera</button></li>
               <li><button class="dropdown-item" data-control="ask_unmute"><i class="fas fa-microphone me-2"></i>Ask to unmute</button></li>
@@ -125,18 +130,20 @@
             </ul>`;
         const trigger = wrap.querySelector('button');
         const menu = wrap.querySelector('ul');
+        menu.remove();
         trigger.addEventListener('click', () => {
             const wasOpen = activeMenu?.trigger === trigger;
             closeMenu();
             if (wasOpen) return;
-            activeMenu = {wrap, trigger, menu};
+            activeMenu = {trigger, menu};
             document.querySelector('.meet-shell').appendChild(menu);
-            menu.classList.add('show');
             trigger.setAttribute('aria-expanded', 'true');
             positionMenu();
             menu.querySelector('button').focus({preventScroll:true});
         });
-        wrap.querySelectorAll('[data-control]').forEach(button => button.addEventListener('click', async () => {
+        menu.querySelectorAll('[data-control]').forEach(button => button.addEventListener('click', async () => {
+            closeMenu();
+            trigger.focus({preventScroll:true});
             try {
                 await requestJson(options.moderationUrl, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({user_id:userId, action:button.dataset.control}) });
                 showToast('Participant control sent.');
