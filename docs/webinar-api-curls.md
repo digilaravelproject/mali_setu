@@ -85,11 +85,31 @@ curl --request GET "{{base_url}}/api/webinars?status=upcoming&search=growth" \
   --header "Accept: application/json"
 ```
 
+## All webinar participants
+
+~~~bash
+curl --request GET "https://malisetu.com/api/webinars/28/participants" --header "Accept: application/json" --header "Authorization: Bearer YOUR_TOKEN" --header "X-API-KEY: YOUR_API_KEY"
+~~~
+
+Replace 28 with the webinar ID. Use a signed-in member's Sanctum token. Members must have webinar access and must be registered when registration or payment is required. Webinar administrators can also view the roster. Include the API key if your deployment uses it.
+
+The response contains the host under data.host and the complete deduplicated list of other members under data.members. The top-level total includes one host. The members_count excludes the host. Each member has an ID, name, photo, role, is_registered, registered_at, first_seen_at and is_live. Contact information and credentials are omitted.
+
+The registered list is combined with users observed in the room by the Agora or Daily host page. first_seen_at is the earliest recorded observation. An empty value means attendance was not observed, including for older webinars. The live snapshot expires after 45 seconds. Check live_roster_available before interpreting joined_count or is_live. The host defaults to the webinar creator until a host session reports a roster.
+
+## Webinar information
+
+~~~bash
+curl --request GET "https://malisetu.com/api/webinars?per_page=12&page=1" --header "Accept: application/json" --header "Authorization: Bearer YOUR_TOKEN" --header "X-API-KEY: YOUR_API_KEY"
+~~~
+
+The four admin fields are host_name, host_details, speaker_name and agenda. The presentation_defaults array identifies values supplied for missing information. The host name falls back to the creator, then the speaker or Mali Setu. A missing speaker defaults to the displayed host, and a missing agenda uses the description. An absent host bio is an empty string. Edit the webinar to supply the actual values.
+
 ## Upcoming webinars
 
 Schedule for Later publishes an upcoming listing immediately. Joining stays disabled until the scheduled time. This endpoint returns all upcoming sessions in chronological order. The banner continues to show only the next three.
 
-Webinar objects include nullable host_name and host_details fields and a scheduled_for_later flag. The status field indicates publication and webinar_status indicates upcoming, live or completed.
+Webinar objects include a scheduled_for_later flag. The status field indicates publication and webinar_status indicates upcoming, live or completed.
 
 ```bash
 curl --request GET "{{base_url}}/api/webinars/upcoming" \

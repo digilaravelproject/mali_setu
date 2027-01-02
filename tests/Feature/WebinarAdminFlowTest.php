@@ -19,6 +19,8 @@ class WebinarAdminFlowTest extends TestCase
             'services.agora.app_id' => 'test',
             'services.agora.app_certificate' => 'test',
         ]);
+        DB::statement('CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, photo TEXT, email TEXT)');
+        DB::table('users')->insert(['id' => 1, 'name' => 'Host admin', 'email' => 'private@example.test']);
         foreach (glob(database_path('migrations/2026_*webinar*.php')) as $file) {
             (require $file)->up();
         }
@@ -28,6 +30,7 @@ class WebinarAdminFlowTest extends TestCase
     private function migrateHost(): void
     {
         (require database_path('migrations/2027_01_02_000001_add_webinar_host_and_schedule.php'))->up();
+        (require database_path('migrations/2027_01_02_000002_create_webinar_attendees_table.php'))->up();
     }
 
     private function sessionData(): array
@@ -37,6 +40,7 @@ class WebinarAdminFlowTest extends TestCase
             'duration_minutes' => 60, 'webinar_date' => now()->addDays(2)->format('Y-m-d'),
             'webinar_time' => '14:15', 'status' => 'scheduled', 'meeting_provider' => 'agora',
             'audience' => 'all', 'access_type' => 'free', 'host_name' => 'Asha Patil', 'host_details' => 'Trainer',
+            'speaker_name' => 'Guest speaker', 'agenda' => 'Questions and answers',
         ];
     }
 
@@ -53,6 +57,9 @@ class WebinarAdminFlowTest extends TestCase
         $this->assertFalse($webinar->attendeeCanJoin());
         $this->assertSame('14:15:00', $webinar->starts_at->timezone(config('app.webinar_timezone'))->format('H:i:s'));
         $this->getJson('/api/webinars?status=upcoming&search=Asha')->assertOk()
+            ->assertJsonPath('data.data.0.speaker_name', 'Guest speaker')
+            ->assertJsonPath('data.data.0.agenda', 'Questions and answers')
+            ->assertJsonPath('data.data.0.host_details', 'Trainer')
             ->assertJsonPath('data.data.0.host_name', 'Asha Patil')->assertJsonPath('data.data.0.webinar_status', 'upcoming');
         $this->getJson('/api/webinars/upcoming')->assertOk()->assertJsonPath('data.0.host_details', 'Trainer');
         $form['host_details'] = 'Guest trainer';
@@ -61,6 +68,56 @@ class WebinarAdminFlowTest extends TestCase
         $form['webinar_date'] = now()->subDay()->toDateString();
         $this->post('/admin/webinars', $form)->assertSessionHasErrors('webinar_date');
         $this->postJson('/admin/webinars/1/go-live/attendance', ['joined' => 3])->assertForbidden();
+    }
+
+    public function test_old_webinars_have_explicit_display_defaults_without_exposing_creator_data(): void
+    {
+        $this->migrateHost();
+        $this->post('/admin/webinars', $this->sessionData())->assertSessionHasNoErrors();
+        Webinar::firstOrFail()->update(['host_name' => null, 'host_details' => null, 'speaker_name' => null, 'agenda' => null]);
+        $this->getJson('/api/webinars?per_page=12&page=1')->assertOk()
+            ->assertJsonPath('data.data.0.host_name', 'Host admin')
+            ->assertJsonPath('data.data.0.host_details', '')
+            ->assertJsonPath('data.data.0.speaker_name', 'Host admin')
+            ->assertJsonPath('data.data.0.agenda', 'A session')
+            ->assertJsonCount(4, 'data.data.0.presentation_defaults')
+            ->assertDontSee('private@example.test');
+    }
+
+    public function test_participants_include_each_member_once_and_preserve_previous_attendance(): void
+    {
+        $this->migrateHost();
+        $this->post('/admin/webinars', $this->sessionData())->assertSessionHasNoErrors();
+        $webinar = Webinar::firstOrFail();
+        $webinar->update(['starts_at' => now()->subMinute(), 'require_registration' => true]);
+        foreach ([2 => 'A registered', 3 => 'B both', 4 => 'C live', 5 => 'Unrelated'] as $id => $name) {
+            DB::table('users')->insert(compact('id', 'name'));
+        }
+        foreach ([2, 3] as $id) {
+            $webinar->registrations()->create(['user_id' => $id]);
+        }
+
+        $url = '/api/webinars/1/participants';
+        $report = '/admin/webinars/1/go-live/attendance';
+        $this->postJson($report, ['joined' => 2, 'member_ids' => [3, 3, 4]])->assertNoContent();
+        $this->getJson($url)->assertOk()->assertJsonPath('total', 4)
+            ->assertJsonPath('data.host.name', 'Asha Patil')->assertJsonPath('data.host.details', 'Trainer')
+            ->assertJsonPath('data.host.is_live', true)->assertJsonPath('data.joined_count', 2)
+            ->assertJsonPath('data.registrations_count', 2)->assertJsonCount(3, 'data.members')
+            ->assertJsonPath('data.members.0.is_live', false)->assertJsonPath('data.members.1.is_registered', true)
+            ->assertJsonPath('data.members.2.is_registered', false)->assertJsonPath('data.members.2.is_live', true)
+            ->assertDontSee('Unrelated')->assertDontSee('private@example.test');
+        $this->postJson($report, ['joined' => 0, 'member_ids' => [], 'leaving' => true])->assertNoContent();
+        $this->getJson($url)->assertJsonPath('data.joined_count', 0)->assertJsonCount(3, 'data.members');
+        $member = (new User)->forceFill(['id' => 5, 'user_type' => 'general', 'caste_verification_status' => 'approved']);
+        $member->setRelation('business', null)->setRelation('matrimonyProfile', null);
+        $this->actingAs($member)->getJson($url)->assertForbidden();
+        $webinar->registrations()->create(['user_id' => 5]);
+        $this->getJson($url)->assertOk();
+        $webinar->update(['status' => 'draft']);
+        $this->getJson($url)->assertNotFound();
+        auth()->forgetGuards();
+        $this->getJson($url)->assertUnauthorized();
     }
 
     public function test_legacy_future_schedules_recovered_without_exposing_other_drafts(): void

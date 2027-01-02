@@ -37,6 +37,31 @@ class Webinar extends Model
     public function registeredUsers() { return $this->belongsToMany(User::class, 'webinar_registrations')->withTimestamps(); }
     public function comments() { return $this->hasMany(WebinarComment::class); }
 
+    /** Resolve display values without overwriting the original admin fields. */
+    public function presentation(): array
+    {
+        $host = $this->host_name ?: ($this->created_by ? $this->creator?->name : null);
+        $host = $host ?: $this->speaker_name ?: 'Mali Setu';
+
+        return [
+            'host_name' => $host,
+            'host_details' => $this->host_details ?? '',
+            'speaker_name' => $this->speaker_name ?: $host,
+            'agenda' => $this->agenda ?: $this->description ?: '',
+            'presentation_defaults' => array_keys(array_filter([
+                'host_name' => blank($this->host_name),
+                'host_details' => blank($this->host_details),
+                'speaker_name' => blank($this->speaker_name),
+                'agenda' => blank($this->agenda),
+            ])),
+        ];
+    }
+
+    public function apiData(): array
+    {
+        return $this->presentation() + $this->withoutRelations()->toArray();
+    }
+
     public function getBannerUrlAttribute(): ?string
     {
         return $this->banner_path ? Storage::disk('public')->url($this->banner_path) : null;

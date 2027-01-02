@@ -37,7 +37,7 @@ class HomepageHeroController extends Controller
                 ]),
             'upcoming_webinars' => Webinar::where('status', 'published')
                 ->where('starts_at', '>', now())->withCount('registrations')
-                ->orderBy('starts_at')->limit(3)->get(),
+                ->orderBy('starts_at')->limit(3)->with('creator:id,name')->get()->map->apiData(),
         ]);
     }
 

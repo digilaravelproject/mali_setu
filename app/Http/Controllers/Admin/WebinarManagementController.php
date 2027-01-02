@@ -7,6 +7,7 @@ use App\Models\Webinar;
 use App\Models\BusinessPlan;
 use App\Models\MatrimonyPlan;
 use App\Services\AgoraTokenService;
+use App\Services\WebinarParticipants;
 use App\Services\DailyMeetingService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -40,10 +41,18 @@ class WebinarManagementController extends Controller
         return view('admin.webinars.index', compact('webinars', 'counts'));
     }
 
-    public function attendance(Request $request, Webinar $webinar)
+    public function attendance(Request $request, Webinar $webinar, WebinarParticipants $participants)
     {
         abort_unless($webinar->adminCanGoLive(), 403);
-        $data = $request->validate(['joined' => 'required|integer|min:0|max:100000']);
+        $data = $request->validate([
+            'joined' => 'required|integer|min:0|max:100000',
+            'member_ids' => 'sometimes|array|max:100000',
+            'member_ids.*' => 'integer|min:1',
+            'leaving' => 'sometimes|boolean',
+        ]);
+        if (isset($data['member_ids'])) {
+            $participants->record($webinar, $request->user()->id, $data['member_ids'], $request->boolean('leaving'));
+        }
         // A dropped host connection must not leave a permanent live count.
         Cache::put("webinar:{$webinar->id}:joined", (int) $data['joined'], 45);
 

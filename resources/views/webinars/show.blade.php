@@ -6,6 +6,9 @@
 @if($webinar->host_name || $webinar->speaker_name)
     <p><i class="fa-solid fa-microphone me-2 text-primary"></i>{{ $webinar->host_name ?: $webinar->speaker_name }}</p>
 @endif
+@if($webinar->speaker_name && $webinar->host_name && $webinar->speaker_name !== $webinar->host_name)
+    <p>Speaker: {{ $webinar->speaker_name }}</p>
+@endif
 @if($webinar->host_details)
     <p class="text-break" style="white-space:pre-line">{{ $webinar->host_details }}</p>
 @endif

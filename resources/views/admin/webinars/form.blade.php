@@ -80,6 +80,16 @@
                     @error('host_details')<small class="text-danger">{{ $message }}</small>@enderror
                 </div>
                 <div class="mb-3">
+                    <label class="form-label" for="speaker_name">Speaker name</label>
+                    <input id="speaker_name" name="speaker_name" class="form-control" maxlength="255" value="{{ old('speaker_name', $webinar->speaker_name) }}" placeholder="Defaults to the host if left blank">
+                    @error('speaker_name')<small class="text-danger">{{ $message }}</small>@enderror
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="agenda">Agenda</label>
+                    <textarea id="agenda" name="agenda" class="form-control" rows="4" maxlength="5000" placeholder="Session topics and running order">{{ old('agenda', $webinar->agenda) }}</textarea>
+                    @error('agenda')<small class="text-danger">{{ $message }}</small>@enderror
+                </div>
+                <div class="mb-3">
                     <label class="form-label">Description <span class="text-danger">*</span></label>
                     <textarea required name="description" rows="4" class="form-control" placeholder="Join our expert session on business growth, marketing and networking...">{{ old('description',$webinar->description) }}</textarea>
                     @error('description')<small class="text-danger">{{ $message }}</small>@enderror

@@ -12,6 +12,7 @@ use App\Services\AgoraTokenService;
 use App\Services\CCAvenue;
 use App\Services\CCAvenuePaymentService;
 use App\Services\DailyMeetingService;
+use App\Services\WebinarParticipants;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -32,6 +33,8 @@ class WebinarController extends Controller
 
         $webinars = $query->orderBy('starts_at', $request->status === 'upcoming' ? 'asc' : 'desc')->paginate($request->integer('per_page', 12));
         $this->applyEffectiveRegistrationRequirement($webinars->getCollection(), $request);
+        $webinars->getCollection()->loadMissing('creator:id,name');
+        $webinars->through(fn (Webinar $webinar) => $webinar->apiData());
 
         return response()->json(['success' => true, 'data' => $webinars]);
     }
@@ -41,6 +44,7 @@ class WebinarController extends Controller
         $webinars = Webinar::where('status', 'published')->where('starts_at', '>', now())
             ->withCount('registrations')->orderBy('starts_at')->get();
         $this->applyEffectiveRegistrationRequirement($webinars, $request);
+        $webinars = $webinars->loadMissing('creator:id,name')->map->apiData();
 
         return response()->json(['success' => true, 'data' => $webinars]);
     }
@@ -56,7 +60,24 @@ class WebinarController extends Controller
             && ! $webinar->is_registered
             && $webinar->ends_at->isFuture();
 
-        return response()->json(['success' => true, 'data' => $webinar]);
+        return response()->json(['success' => true, 'data' => $webinar->apiData()]);
+    }
+
+    public function participants(Request $request, Webinar $webinar, WebinarParticipants $participants)
+    {
+        abort_unless($webinar->status === 'published', 404);
+        $user = $request->user();
+        if (! $user->hasAdminPermission('webinars.list') && ! $user->hasAdminPermission('webinars.edit')) {
+            abort_unless($webinar->userCanAccess($user), 403);
+            if ($webinar->require_registration || $webinar->is_paid) {
+                abort_unless($webinar->registrations()->where('user_id', $user->id)->exists(), 403, 'Registration required.');
+            }
+        }
+
+        $data = $participants->roster($webinar);
+
+        return response()->json(['success' => true, 'total' => 1 + $data['members_count'], 'data' => $data])
+            ->header('Cache-Control', 'private, no-store');
     }
 
     public function register(Request $request, Webinar $webinar)
@@ -71,7 +92,7 @@ class WebinarController extends Controller
             Log::warning('Webinar registration email failed', ['registration_id' => $registration->id, 'error' => $e->getMessage()]);
         }
 
-        return response()->json(['success' => true, 'message' => 'Webinar registration successful. Details were emailed to you.', 'data' => ['registration' => $registration, 'webinar' => $webinar]], 201);
+        return response()->json(['success' => true, 'message' => 'Webinar registration successful. Details were emailed to you.', 'data' => ['registration' => $registration, 'webinar' => $webinar->apiData()]], 201);
     }
 
     public function createPaymentOrder(Request $request, Webinar $webinar, CCAvenue $ccavenue, CCAvenuePaymentService $payments)
@@ -82,7 +103,7 @@ class WebinarController extends Controller
 
         $existingRegistration = $webinar->registrations()->where('user_id', $request->user()->id)->first();
         if ($existingRegistration) {
-            return response()->json(['success' => true, 'message' => 'You are already registered for this webinar.', 'data' => ['registration' => $existingRegistration, 'webinar' => $webinar]]);
+            return response()->json(['success' => true, 'message' => 'You are already registered for this webinar.', 'data' => ['registration' => $existingRegistration, 'webinar' => $webinar->apiData()]]);
         }
 
         $orderId = 'WEB-'.$webinar->id.'-'.time().'-'.mt_rand(1000, 9999);
@@ -182,7 +203,8 @@ class WebinarController extends Controller
     public function myRegistrations(Request $request)
     {
         $items = WebinarRegistration::where('user_id', $request->user()->id)
-            ->with(['webinar' => fn ($q) => $q->withCount('registrations')])->latest()->paginate(12);
+            ->with(['webinar' => fn ($q) => $q->with('creator:id,name')->withCount('registrations')])->latest()->paginate(12);
+        $items->through(fn ($item) => $item->attributesToArray() + ['webinar' => $item->webinar?->apiData()]);
 
         return response()->json(['success' => true, 'data' => $items]);
     }
@@ -197,7 +219,7 @@ class WebinarController extends Controller
             ? $daily->credentials($webinar, $request->user(), false)
             : $agora->credentials($webinar, $request->user(), false);
 
-        return response()->json(['success' => true, 'data' => $credentials]);
+        return response()->json(['success' => true, 'data' => $webinar->presentation() + $credentials]);
     }
 
     private function applyEffectiveRegistrationRequirement($webinars, Request $request): void

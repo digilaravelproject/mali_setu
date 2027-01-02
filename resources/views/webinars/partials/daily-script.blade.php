@@ -46,7 +46,9 @@
         call.on('error',event=>showError(event?.errorMsg||'Daily.co meeting error.'));
         await call.join({url:credentials.room_url,token:credentials.token,userName:credentials.display_name});
         if (options.isHost && !leaving) {
-            const changed = trackAttendance(() => Object.values(call.participants()).filter(p => !p.local && !p.owner).length);
+            const changed = trackAttendance(() => Object.values(call.participants())
+                .filter(p => !p.local && !p.owner)
+                .map(p => Number(p.user_id)));
             call.on('participant-joined', changed).on('participant-left', changed);
         }
     }

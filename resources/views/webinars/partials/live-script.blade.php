@@ -188,7 +188,9 @@
         });
         await client.join(credentials.app_id, credentials.channel, credentials.token, credentials.uid);
         if (options.isHost && !leaving) {
-            const changed = trackAttendance(() => client.remoteUsers.filter(user => !String(user.uid).startsWith('host-')).length);
+            const changed = trackAttendance(() => client.remoteUsers
+                .filter(user => !String(user.uid).startsWith('host-'))
+                .map(user => memberId(user.uid)));
             client.on('user-joined', changed);
             client.on('user-left', changed);
         }
@@ -214,11 +216,6 @@
         if (sharingScreen) return stopScreenShare();
         screenTrack = await AgoraRTC.createScreenVideoTrack({}, 'disable');
         screenTrack.on('track-ended', stopScreenShare); if(cameraTrack) await client.unpublish(cameraTrack); await client.publish(screenTrack);
-        if (options.isHost && !leaving) {
-            const changed = trackAttendance(() => client.remoteUsers.filter(user => !String(user.uid).startsWith('host-')).length);
-            client.on('user-joined', changed);
-            client.on('user-left', changed);
-        }
         const localTile = tileFor(credentials.uid, true); setCameraState(localTile, true); screenTrack.play(localTile.querySelector('.meet-player')); sharingScreen = true; document.getElementById('screenButton').classList.add('off'); showToast('You are presenting your screen.');
     }
     async function stopScreenShare() {

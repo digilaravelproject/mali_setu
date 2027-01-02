@@ -223,6 +223,7 @@ Route::middleware(['auth:sanctum'])->group(function () {
         Route::get('earnings', [ReferralController::class, 'earnings']);
     });
 
+    Route::get('webinars/{webinar}/participants', [WebinarController::class, 'participants'])->whereNumber('webinar');
     Route::post('webinars/{webinar}/register', [WebinarController::class, 'register']);
     Route::post('webinars/{webinar}/payment-order', [WebinarController::class, 'createPaymentOrder']);
     Route::get('webinars/{webinar}/payment-status', [WebinarController::class, 'paymentStatus']);
