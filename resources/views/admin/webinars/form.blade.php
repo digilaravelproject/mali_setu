@@ -36,7 +36,7 @@
     $selectedAccess = old('access_type', $webinar->access_type ?: 'free');
     $isPaid = (bool) old('is_paid', $webinar->is_paid);
     $selectedPlans = old('plan_ids', $webinar->plan_ids ?: []);
-    $selectedStatus = old('status', $webinar->status ?: 'published');
+    $selectedStatus = old('status', $webinar->scheduled_for_later && $webinar->starts_at?->isFuture() ? 'scheduled' : ($webinar->status ?: 'published'));
     $selectedProvider = old('meeting_provider', $webinar->meeting_provider ?: (($providerStatuses['agora'] ?? false) ? 'agora' : 'daily'));
 @endphp
 <div class="text-muted small mb-3">
@@ -69,6 +69,16 @@
                     @error('categories.*')<small class="text-danger">{{ $message }}</small>@enderror
                 </div>
 
+                <div class="mb-3">
+                    <label class="form-label" for="host_name">Host name</label>
+                    <input id="host_name" name="host_name" class="form-control" maxlength="255" value="{{ old('host_name', $webinar->host_name) }}">
+                    @error('host_name')<small class="text-danger">{{ $message }}</small>@enderror
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="host_details">Host details</label>
+                    <textarea id="host_details" name="host_details" class="form-control" rows="3" maxlength="5000" placeholder="Public bio, role and experience">{{ old('host_details', $webinar->host_details) }}</textarea>
+                    @error('host_details')<small class="text-danger">{{ $message }}</small>@enderror
+                </div>
                 <div class="mb-3">
                     <label class="form-label">Description <span class="text-danger">*</span></label>
                     <textarea required name="description" rows="4" class="form-control" placeholder="Join our expert session on business growth, marketing and networking...">{{ old('description',$webinar->description) }}</textarea>
@@ -144,7 +154,9 @@
                 <div class="mb-3">
                     <label class="form-label d-block">Status</label>
                     <label class="status-option"><input type="radio" name="status" value="published" @checked($selectedStatus==='published')> Publish Now</label>
-                    <label class="status-option"><input type="radio" name="status" value="draft" @checked($selectedStatus==='draft')> Schedule for Later</label>
+                    <label class="status-option"><input type="radio" name="status" value="scheduled" @checked($selectedStatus==='scheduled')> Schedule for Later</label>
+                    <small class="d-block text-muted">Scheduled webinars appear in Upcoming immediately. Attendees can join at the selected time.</small>
+                    @error('status')<small class="text-danger">{{ $message }}</small>@enderror
                 </div>
 
                 @if($webinar->exists)<div class="alert alert-light border py-2 px-3 small mb-3"><strong>Provider:</strong> {{ str($webinar->meeting_provider)->headline() }}<br><strong>Meeting channel:</strong> {{ $webinar->usesDaily() ? ($webinar->daily_room_name ?: 'Created securely when host starts') : $webinar->agora_channel }}</div>@endif

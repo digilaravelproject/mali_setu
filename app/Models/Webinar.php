@@ -11,7 +11,7 @@ class Webinar extends Model
     use HasFactory;
 
     protected $fillable = [
-        'created_by', 'title', 'category', 'categories', 'description', 'banner_path', 'speaker_name', 'agenda',
+        'created_by', 'title', 'category', 'categories', 'description', 'banner_path', 'speaker_name', 'agenda', 'host_name', 'host_details', 'scheduled_for_later',
         'starts_at', 'duration_minutes', 'meeting_provider', 'agora_channel', 'agora_link',
         'daily_room_name', 'daily_room_url', 'audience',
         'require_registration', 'allow_qa', 'allow_recording', 'recording_path', 'recorded_at',
@@ -20,6 +20,7 @@ class Webinar extends Model
 
     protected $casts = [
         'starts_at' => 'datetime',
+        'scheduled_for_later' => 'boolean',
         'require_registration' => 'boolean',
         'allow_qa' => 'boolean',
         'allow_recording' => 'boolean',
@@ -49,6 +50,21 @@ class Webinar extends Model
     public function getEndsAtAttribute()
     {
         return $this->starts_at?->copy()->addMinutes($this->duration_minutes);
+    }
+
+    public function scopeInTimeWindow($query, ?string $window)
+    {
+        $time = now();
+        $endsAt = $query->getConnection()->getDriverName() === 'sqlite'
+            ? "datetime(starts_at, '+' || duration_minutes || ' minutes')"
+            : 'DATE_ADD(starts_at, INTERVAL duration_minutes MINUTE)';
+
+        return match ($window) {
+            'upcoming' => $query->where('starts_at', '>', $time),
+            'live' => $query->where('starts_at', '<=', $time)->whereRaw("$endsAt >= ?", [$time]),
+            'completed' => $query->whereRaw("$endsAt < ?", [$time]),
+            default => $query,
+        };
     }
 
     public function getWebinarStatusAttribute(): string

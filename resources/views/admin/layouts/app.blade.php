@@ -101,6 +101,9 @@
         }
         
         .top-header {
+            position: relative;
+            z-index: 1030;
+            overflow: visible;
             background: white;
             height: var(--header-height);
             box-shadow: 0 2px 4px rgba(0,0,0,0.1);

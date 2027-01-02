@@ -17,13 +17,15 @@ class AgoraTokenServiceTest extends TestCase
         Config::set('services.agora.app_certificate', str_repeat('b', 32));
         Config::set('services.agora.token_expiration', 3600);
 
-        $webinar = new Webinar(['agora_channel' => 'webinar-test-channel']);
+        $webinar = new Webinar(['agora_channel' => 'webinar-test-channel', 'host_name' => 'Guest Host', 'host_details' => 'Educator']);
         $user = (new User)->forceFill(['id' => 42]);
         $tokens = new AgoraTokenService;
 
         $host = $tokens->credentials($webinar, $user, true);
         $audience = $tokens->credentials($webinar, $user, false);
 
+        $this->assertSame('Guest Host', $host['display_name']);
+        $this->assertSame('Educator', $audience['host_details']);
         $this->assertSame('host-42', $host['uid']);
         $this->assertSame('user-42', $audience['uid']);
         $this->assertSame('participant', $audience['role']);
@@ -45,7 +47,7 @@ class AgoraTokenServiceTest extends TestCase
 
         $this->expectException(\RuntimeException::class);
         (new AgoraTokenService)->credentials(
-            new Webinar(['agora_channel' => 'webinar-test-channel']),
+            new Webinar(['agora_channel' => 'webinar-test-channel', 'host_name' => 'Guest Host', 'host_details' => 'Educator']),
             (new User)->forceFill(['id' => 42]),
             false,
         );

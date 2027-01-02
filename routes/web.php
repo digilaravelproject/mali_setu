@@ -280,6 +280,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('/', [WebinarManagementController::class, 'index'])->name('index');
             Route::get('/create', [WebinarManagementController::class, 'create'])->name('create');
             Route::post('/', [WebinarManagementController::class, 'store'])->name('store');
+            Route::get('/counts', [WebinarManagementController::class, 'counts'])->name('counts');
+            Route::post('/{webinar}/go-live/attendance', [WebinarManagementController::class, 'attendance'])->name('attendance')->middleware('throttle:60,1');
             Route::get('/{webinar}/registrations', [WebinarManagementController::class, 'registrations'])->name('registrations');
             Route::get('/{webinar}/edit', [WebinarManagementController::class, 'edit'])->name('edit');
             Route::put('/{webinar}', [WebinarManagementController::class, 'update'])->name('update');

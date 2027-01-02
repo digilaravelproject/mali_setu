@@ -25,16 +25,12 @@ class WebinarController extends Controller
             $search = trim($request->search);
             $query->where(fn ($q) => $q->where('title', 'like', "%{$search}%")
                 ->orWhere('description', 'like', "%{$search}%")
-                ->orWhere('speaker_name', 'like', "%{$search}%"));
+                ->orWhere('speaker_name', 'like', "%{$search}%")
+                ->orWhere('host_name', 'like', "%{$search}%"));
         }
-        if ($request->status === 'upcoming') {
-            $query->where('starts_at', '>', now());
-        }
-        if ($request->status === 'completed') {
-            $query->where('starts_at', '<', now());
-        }
+        $query->inTimeWindow($request->string('status')->toString());
 
-        $webinars = $query->orderByDesc('starts_at')->paginate($request->integer('per_page', 12));
+        $webinars = $query->orderBy('starts_at', $request->status === 'upcoming' ? 'asc' : 'desc')->paginate($request->integer('per_page', 12));
         $this->applyEffectiveRegistrationRequirement($webinars->getCollection(), $request);
 
         return response()->json(['success' => true, 'data' => $webinars]);
@@ -43,7 +39,7 @@ class WebinarController extends Controller
     public function upcoming(Request $request)
     {
         $webinars = Webinar::where('status', 'published')->where('starts_at', '>', now())
-            ->withCount('registrations')->orderBy('starts_at')->limit(3)->get();
+            ->withCount('registrations')->orderBy('starts_at')->get();
         $this->applyEffectiveRegistrationRequirement($webinars, $request);
 
         return response()->json(['success' => true, 'data' => $webinars]);

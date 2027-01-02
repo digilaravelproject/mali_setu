@@ -27,7 +27,7 @@ class DailyMeetingService
             'properties' => [
                 'room_name' => $room['name'],
                 'is_owner' => $isHost,
-                'user_name' => $user->name,
+                'user_name' => $isHost && $webinar->host_name ? $webinar->host_name : $user->name,
                 'user_id' => (string) $user->getKey(),
                 'exp' => $expiresAt,
             ],
@@ -39,7 +39,9 @@ class DailyMeetingService
             'room_name' => $room['name'],
             'token' => $response['token'] ?? throw new RuntimeException('Daily.co did not return a meeting token.'),
             'role' => $isHost ? 'host' : 'participant',
-            'display_name' => $user->name,
+            'display_name' => $isHost && $webinar->host_name ? $webinar->host_name : $user->name,
+            'host_name' => $webinar->host_name,
+            'host_details' => $webinar->host_details,
             'expires_at' => $expiresAt,
         ];
     }

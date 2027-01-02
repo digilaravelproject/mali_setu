@@ -12,6 +12,8 @@
         csrf: @json(csrf_token()),
         chatEnabled: @json((bool) $webinar->allow_qa),
     };
+    let stopAttendance = () => {};
+    @include('webinars.partials.attendance')
     const grid = document.getElementById('videoGrid');
     const waiting = document.getElementById('waitingState');
     const status = document.getElementById('connectionStatus');
@@ -43,7 +45,7 @@
     };
     const setConnected = () => { status.textContent = options.isHost ? 'You are live' : 'Connected'; status.style.color = '#d40071'; };
     const memberId = uid => String(uid).startsWith('user-') ? Number(String(uid).slice(5)) : null;
-    const displayName = uid => String(uid).startsWith('host-') ? 'Host' : `Member ${memberId(uid) || uid}`;
+    const displayName = uid => String(uid).startsWith('host-') ? (credentials.host_name || 'Host') : `Member ${memberId(uid) || uid}`;
     const updateParticipantCount = () => document.getElementById('participantCount').textContent = (client?.remoteUsers.length || 0) + 1;
 
     async function resolveName(uid, label) {
@@ -76,16 +78,64 @@
         tile.querySelector('.meet-camera-off')?.classList.toggle('d-none', cameraOn);
     }
 
+    // The tile clips its video. Keep the open menu outside that clip and inside fullscreen.
+    let activeMenu;
+    function closeMenu() {
+        if (!activeMenu) return;
+        const {wrap, trigger, menu} = activeMenu;
+        trigger.setAttribute('aria-expanded', 'false');
+        menu.classList.remove('show');
+        wrap.appendChild(menu);
+        activeMenu = null;
+    }
+
+    function positionMenu() {
+        if (!activeMenu) return;
+        const {trigger, menu} = activeMenu;
+        if (!trigger.isConnected) return closeMenu();
+        const rect = trigger.getBoundingClientRect();
+        const width = menu.offsetWidth, height = menu.offsetHeight;
+        const top = rect.top >= height + 12 ? rect.top - height - 6 : rect.bottom + 6;
+        menu.style.left = Math.max(8, Math.min(rect.right - width, innerWidth - width - 8)) + 'px';
+        menu.style.top = Math.max(8, Math.min(top, innerHeight - height - 8)) + 'px';
+    }
+
+    document.addEventListener('click', event => {
+        if (activeMenu && !activeMenu.trigger.contains(event.target)) closeMenu();
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && activeMenu) {
+            activeMenu.trigger.focus();
+            closeMenu();
+        }
+    });
+    window.addEventListener('resize', positionMenu);
+    document.addEventListener('scroll', positionMenu, true);
+    document.addEventListener('fullscreenchange', closeMenu);
+
     function moderationMenu(userId) {
         const wrap = document.createElement('div'); wrap.className = 'dropdown participant-menu';
-        wrap.innerHTML = `<button class="btn btn-sm btn-dark rounded-circle" data-bs-toggle="dropdown" aria-label="Participant controls"><i class="fas fa-ellipsis-vertical"></i></button>
-            <ul class="dropdown-menu dropdown-menu-end">
+        wrap.innerHTML = `<button class="btn btn-sm btn-dark rounded-circle" type="button" aria-expanded="false" aria-label="Participant controls"><i class="fas fa-ellipsis-vertical"></i></button>
+            <ul class="dropdown-menu meet-actions">
               <li><button class="dropdown-item" data-control="mute_audio"><i class="fas fa-microphone-slash me-2"></i>Mute participant</button></li>
               <li><button class="dropdown-item" data-control="disable_video"><i class="fas fa-video-slash me-2"></i>Turn off camera</button></li>
               <li><button class="dropdown-item" data-control="ask_unmute"><i class="fas fa-microphone me-2"></i>Ask to unmute</button></li>
               <li><button class="dropdown-item" data-control="ask_video"><i class="fas fa-video me-2"></i>Ask to turn on camera</button></li>
               <li><hr class="dropdown-divider"></li><li><button class="dropdown-item text-danger" data-control="remove"><i class="fas fa-user-xmark me-2"></i>Remove participant</button></li>
             </ul>`;
+        const trigger = wrap.querySelector('button');
+        const menu = wrap.querySelector('ul');
+        trigger.addEventListener('click', () => {
+            const wasOpen = activeMenu?.trigger === trigger;
+            closeMenu();
+            if (wasOpen) return;
+            activeMenu = {wrap, trigger, menu};
+            document.querySelector('.meet-shell').appendChild(menu);
+            menu.classList.add('show');
+            trigger.setAttribute('aria-expanded', 'true');
+            positionMenu();
+            menu.querySelector('button').focus({preventScroll:true});
+        });
         wrap.querySelectorAll('[data-control]').forEach(button => button.addEventListener('click', async () => {
             try {
                 await requestJson(options.moderationUrl, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({user_id:userId, action:button.dataset.control}) });
@@ -123,13 +173,18 @@
             if (message === 'mute-video' || message === 'disable-local-video') setCameraState(tile, false);
             if (message === 'unmute-video' || message === 'enable-local-video') setCameraState(tile, true);
         });
-        client.on('user-left', user => { document.getElementById(`remote-${user.uid}`)?.remove(); updateParticipantCount(); });
+        client.on('user-left', user => { closeMenu(); document.getElementById(`remote-${user.uid}`)?.remove(); updateParticipantCount(); });
         client.on('token-privilege-will-expire', () => renewToken().catch(error => showError(error.message)));
         client.on('connection-state-change', state => {
             if (state === 'CONNECTED') setConnected();
             if (state === 'RECONNECTING') status.textContent = 'Reconnecting…';
         });
         await client.join(credentials.app_id, credentials.channel, credentials.token, credentials.uid);
+        if (options.isHost && !leaving) {
+            const changed = trackAttendance(() => client.remoteUsers.filter(user => !String(user.uid).startsWith('host-')).length);
+            client.on('user-joined', changed);
+            client.on('user-left', changed);
+        }
         const localTile = tileFor(credentials.uid, true);
         try { audioTrack = await AgoraRTC.createMicrophoneAudioTrack(); } catch (_) { showToast('Microphone is unavailable. You can still watch the meeting.'); }
         try { cameraTrack = await AgoraRTC.createCameraVideoTrack(); setCameraState(localTile, true); cameraTrack.play(localTile.querySelector('.meet-player')); } catch (_) { setCameraState(localTile, false); showToast('Camera is unavailable. You can still use audio.'); }
@@ -152,6 +207,11 @@
         if (sharingScreen) return stopScreenShare();
         screenTrack = await AgoraRTC.createScreenVideoTrack({}, 'disable');
         screenTrack.on('track-ended', stopScreenShare); if(cameraTrack) await client.unpublish(cameraTrack); await client.publish(screenTrack);
+        if (options.isHost && !leaving) {
+            const changed = trackAttendance(() => client.remoteUsers.filter(user => !String(user.uid).startsWith('host-')).length);
+            client.on('user-joined', changed);
+            client.on('user-left', changed);
+        }
         const localTile = tileFor(credentials.uid, true); setCameraState(localTile, true); screenTrack.play(localTile.querySelector('.meet-player')); sharingScreen = true; document.getElementById('screenButton').classList.add('off'); showToast('You are presenting your screen.');
     }
     async function stopScreenShare() {
@@ -191,7 +251,7 @@
     ['chatButton','chatToggleTop'].forEach(id=>document.getElementById(id).onclick=()=>toggleChat()); document.getElementById('chatClose').onclick=()=>toggleChat(false);
     document.getElementById('chatForm')?.addEventListener('submit', async event => { event.preventDefault(); const input=document.getElementById('chatInput'); const message=input.value.trim(); if(!message)return; input.disabled=true; try{renderComments(await requestJson(`${options.commentsUrl}?after=${lastCommentId}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({comment:message})}));input.value=''}catch(e){showError(e.message)}finally{input.disabled=false;input.focus()} });
 
-    async function leave(){if(leaving)return;leaving=true;clearInterval(chatTimer);clearInterval(controlTimer);if(sharingScreen)await stopScreenShare();[audioTrack,cameraTrack].filter(Boolean).forEach(track=>{track.stop();track.close()});if(client)await client.leave().catch(()=>{})}
+    async function leave(){if(leaving)return;leaving=true;stopAttendance();clearInterval(chatTimer);clearInterval(controlTimer);if(sharingScreen)await stopScreenShare();[audioTrack,cameraTrack].filter(Boolean).forEach(track=>{track.stop();track.close()});if(client)await client.leave().catch(()=>{})}
     async function exit(){await leave();window.location.href=options.redirectUrl} document.getElementById('leaveButton').onclick=exit; document.getElementById('backButton').onclick=event=>{event.preventDefault();exit()}; window.addEventListener('pagehide',leave);
     connect().catch(error=>{console.error('Agora meeting error',error);showError(error.message||'Unable to join the webinar.')});
 })();

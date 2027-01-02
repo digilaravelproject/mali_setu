@@ -15,7 +15,13 @@
     .meet-camera-off{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem;background:linear-gradient(145deg,#3c4043,#2d3033);color:#e8eaed;font-weight:600}.meet-camera-off i{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:#4b4f52;color:#fff;font-size:1.65rem}.meet-camera-off span{font-size:.9rem;letter-spacing:.01em}
     .meet-tile video{object-fit:cover!important}.meet-name{position:absolute;left:14px;bottom:12px;color:#fff;font-size:.82rem;text-shadow:0 1px 4px #000;z-index:3}
     .meet-mic-state{position:absolute;right:12px;top:12px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(32,33,36,.75);color:#fff;z-index:3}
-    .participant-menu{position:absolute;right:12px;bottom:10px;z-index:4}.participant-menu .dropdown-menu{font-size:.85rem}
+    .participant-menu{position:absolute;right:12px;bottom:10px;z-index:4}
+    .meet-shell .meet-actions {
+        position:fixed; z-index:1060; margin:0; font-size:.85rem;
+        max-width:calc(100vw - 16px); max-height:calc(100vh - 16px); overflow:auto;
+        background:#fff; box-shadow:0 6px 30px #0003;
+    }
+    .meet-actions .dropdown-item { white-space:normal; padding:.6rem 1rem; }
     .meet-waiting{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#e8eaed;padding:2rem}
     .meet-waiting p{color:#bdc1c6}.waiting-avatar{width:90px;height:90px;border-radius:50%;display:grid;place-items:center;background:#3c4043;font-size:2rem;margin-bottom:1rem}
     .meet-chat{width:330px;flex:0 0 330px;background:var(--meet-panel);border:1px solid #e5e7eb;border-radius:16px;display:flex!important;flex-direction:column;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.08)}

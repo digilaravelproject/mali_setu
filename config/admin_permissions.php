@@ -31,9 +31,9 @@ return [
         'People & Content' => [
             'webinars' => ['label' => 'Broadcast / Webinars', 'icon' => 'video', 'sections' => [
                 'Webinars' => [
-                    ['key' => 'webinars.list', 'label' => 'List webinars', 'description' => 'View webinars and their registered users.', 'level' => 'view', 'routes' => ['admin.webinars.index', 'admin.webinars.registrations']],
+                    ['key' => 'webinars.list', 'label' => 'List webinars', 'description' => 'View webinars and their registered users.', 'level' => 'view', 'routes' => ['admin.webinars.index', 'admin.webinars.counts', 'admin.webinars.registrations']],
                     ['key' => 'webinars.create', 'label' => 'Create webinar', 'description' => 'Create and publish an Agora webinar.', 'level' => 'action', 'routes' => ['admin.webinars.create', 'admin.webinars.store']],
-                    ['key' => 'webinars.edit', 'label' => 'Edit / host webinar', 'description' => 'Update webinar details, host, record and play a webinar.', 'level' => 'action', 'routes' => ['admin.webinars.edit', 'admin.webinars.update', 'admin.webinars.go-live', 'admin.webinars.token', 'admin.webinars.comments', 'admin.webinars.participant-control', 'admin.webinars.participant', 'admin.webinars.recording.upload', 'admin.webinars.recording.show']],
+                    ['key' => 'webinars.edit', 'label' => 'Edit / host webinar', 'description' => 'Update webinar details, host, record and play a webinar.', 'level' => 'action', 'routes' => ['admin.webinars.edit', 'admin.webinars.update', 'admin.webinars.go-live', 'admin.webinars.attendance', 'admin.webinars.token', 'admin.webinars.comments', 'admin.webinars.participant-control', 'admin.webinars.participant', 'admin.webinars.recording.upload', 'admin.webinars.recording.show']],
                     ['key' => 'webinars.delete', 'label' => 'Delete webinar', 'description' => 'Delete a webinar and its registrations.', 'level' => 'action', 'routes' => ['admin.webinars.destroy']],
                 ],
             ]],

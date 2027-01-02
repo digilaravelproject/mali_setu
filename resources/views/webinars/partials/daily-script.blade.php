@@ -9,6 +9,8 @@
         chatEnabled: @json((bool) $webinar->allow_qa),
         redirectUrl: @json($isHost ? route('admin.webinars.index') : route('webinars.show', $webinar)),
     };
+    let stopAttendance = () => {};
+    @include('webinars.partials.attendance')
     const grid = document.getElementById('videoGrid');
     const waiting = document.getElementById('waitingState');
     const status = document.getElementById('connectionStatus');
@@ -43,6 +45,10 @@
         call.on('left-meeting',()=>{if(!leaving) exit();});
         call.on('error',event=>showError(event?.errorMsg||'Daily.co meeting error.'));
         await call.join({url:credentials.room_url,token:credentials.token,userName:credentials.display_name});
+        if (options.isHost && !leaving) {
+            const changed = trackAttendance(() => Object.values(call.participants()).filter(p => !p.local && !p.owner).length);
+            call.on('participant-joined', changed).on('participant-left', changed);
+        }
     }
     async function toggleAudio(force){audioMuted=force??!audioMuted;await call.setLocalAudio(!audioMuted);updateButtons()}
     async function toggleVideo(force){videoMuted=force??!videoMuted;await call.setLocalVideo(!videoMuted);updateButtons()}
@@ -56,7 +62,7 @@
     document.getElementById('micButton').onclick=()=>toggleAudio().catch(e=>showError(e.message));document.getElementById('cameraButton').onclick=()=>toggleVideo().catch(e=>showError(e.message));document.getElementById('screenButton').onclick=()=>toggleScreen().catch(e=>showError(e.message));
     ['chatButton','chatToggleTop'].forEach(id=>document.getElementById(id).onclick=()=>toggleChat());document.getElementById('chatClose').onclick=()=>toggleChat(false);
     document.getElementById('chatForm')?.addEventListener('submit',async event=>{event.preventDefault();const input=document.getElementById('chatInput'),message=input.value.trim();if(!message)return;input.disabled=true;try{renderComments(await requestJson(`${options.commentsUrl}?after=${lastCommentId}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({comment:message})}));input.value=''}catch(e){showError(e.message)}finally{input.disabled=false;input.focus()}});
-    async function leave(){if(leaving)return;leaving=true;clearInterval(chatTimer);clearInterval(controlTimer);if(call){await call.leave().catch(()=>{});call.destroy()}}
+    async function leave(){if(leaving)return;leaving=true;stopAttendance();clearInterval(chatTimer);clearInterval(controlTimer);if(call){await call.leave().catch(()=>{});call.destroy()}}
     async function exit(){await leave();window.location.href=options.redirectUrl}document.getElementById('leaveButton').onclick=exit;document.getElementById('backButton').onclick=e=>{e.preventDefault();exit()};window.addEventListener('pagehide',leave);
     connect().catch(error=>showError(error.message||'Unable to join the Daily.co webinar.'));
 })();

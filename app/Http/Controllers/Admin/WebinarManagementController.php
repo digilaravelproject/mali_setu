@@ -24,20 +24,54 @@ class WebinarManagementController extends Controller
         $query = Webinar::withCount('registrations');
         if ($request->filled('search')) {
             $search = trim($request->search);
-            $query->where(fn ($q) => $q->where('title', 'like', "%{$search}%")->orWhere('speaker_name', 'like', "%{$search}%"));
+            $query->where(fn ($q) => $q->where('title', 'like', "%{$search}%")->orWhere('speaker_name', 'like', "%{$search}%")
+                ->orWhere('host_name', 'like', "%{$search}%"));
         }
-        if ($request->tab === 'upcoming') $query->where('starts_at', '>', now());
-        if ($request->tab === 'live') $query->where('starts_at', '<=', now())->whereRaw('DATE_ADD(starts_at, INTERVAL duration_minutes MINUTE) >= ?', [now()]);
-        if ($request->tab === 'completed') $query->whereRaw('DATE_ADD(starts_at, INTERVAL duration_minutes MINUTE) < ?', [now()]);
+        $query->inTimeWindow($request->string('tab')->toString());
 
         $webinars = $query->latest('starts_at')->paginate(15)->withQueryString();
+        $this->addJoinedCounts($webinars->getCollection());
         $counts = [
             'all' => Webinar::count(),
-            'upcoming' => Webinar::where('starts_at', '>', now())->count(),
-            'live' => Webinar::where('starts_at', '<=', now())->whereRaw('DATE_ADD(starts_at, INTERVAL duration_minutes MINUTE) >= ?', [now()])->count(),
-            'completed' => Webinar::whereRaw('DATE_ADD(starts_at, INTERVAL duration_minutes MINUTE) < ?', [now()])->count(),
+            'upcoming' => Webinar::inTimeWindow('upcoming')->count(),
+            'live' => Webinar::inTimeWindow('live')->count(),
+            'completed' => Webinar::inTimeWindow('completed')->count(),
         ];
         return view('admin.webinars.index', compact('webinars', 'counts'));
+    }
+
+    public function attendance(Request $request, Webinar $webinar)
+    {
+        abort_unless($webinar->adminCanGoLive(), 403);
+        $data = $request->validate(['joined' => 'required|integer|min:0|max:100000']);
+        // A dropped host connection must not leave a permanent live count.
+        Cache::put("webinar:{$webinar->id}:joined", (int) $data['joined'], 45);
+
+        return response()->noContent();
+    }
+
+    public function counts(Request $request)
+    {
+        $data = $request->validate([
+            'ids' => 'required|array|min:1|max:15',
+            'ids.*' => 'integer|min:1|distinct',
+        ]);
+        $webinars = Webinar::whereKey($data['ids'])->select('id', 'status', 'starts_at', 'duration_minutes')
+            ->withCount('registrations')->get();
+        $this->addJoinedCounts($webinars);
+
+        return response()->json(['data' => $webinars->map->only(['id', 'registrations_count', 'joined_count'])])
+            ->header('Cache-Control', 'private, no-store');
+    }
+
+    private function addJoinedCounts($webinars): void
+    {
+        $keys = $webinars->map(fn ($w) => "webinar:{$w->id}:joined")->all();
+        $counts = $keys ? Cache::many($keys) : [];
+        foreach ($webinars as $webinar) {
+            $webinar->joined_count = $webinar->attendeeCanJoin()
+                ? (int) ($counts["webinar:{$webinar->id}:joined"] ?? 0) : 0;
+        }
     }
 
     public function create()
@@ -81,8 +115,6 @@ class WebinarManagementController extends Controller
         $data['price'] = $data['is_paid'] ? $data['price'] : null;
         if ($data['is_paid']) $data['require_registration'] = true;
         $data['plan_ids'] = $data['access_type'] === 'specific_plans' ? ($data['plan_ids'] ?? []) : null;
-        $data['starts_at'] = Carbon::createFromFormat('Y-m-d H:i', $data['webinar_date'].' '.$data['webinar_time'], config('app.webinar_timezone'));
-        unset($data['webinar_date'], $data['webinar_time']);
         if ($request->hasFile('banner')) $data['banner_path'] = $request->file('banner')->store('webinars', 'public');
         $data['created_by'] = $request->user()->id;
         $data['agora_channel'] = 'webinar_'.Str::uuid();
@@ -102,8 +134,6 @@ class WebinarManagementController extends Controller
         $data['price'] = $data['is_paid'] ? $data['price'] : null;
         if ($data['is_paid']) $data['require_registration'] = true;
         $data['plan_ids'] = $data['access_type'] === 'specific_plans' ? ($data['plan_ids'] ?? []) : null;
-        $data['starts_at'] = Carbon::createFromFormat('Y-m-d H:i', $data['webinar_date'].' '.$data['webinar_time'], config('app.webinar_timezone'));
-        unset($data['webinar_date'], $data['webinar_time']);
         if ($request->hasFile('banner')) {
             if ($webinar->banner_path) Storage::disk('public')->delete($webinar->banner_path);
             $data['banner_path'] = $request->file('banner')->store('webinars', 'public');
@@ -244,7 +274,9 @@ class WebinarManagementController extends Controller
             'description' => 'required|string|max:5000',
             'banner' => 'nullable|image|max:5120', 'speaker_name' => 'nullable|string|max:255',
             'agenda' => 'nullable|string|max:5000',
-            'webinar_date' => 'required|date',
+            'host_name' => 'nullable|string|max:255',
+            'host_details' => 'nullable|string|max:5000',
+            'webinar_date' => 'required|date_format:Y-m-d',
             'webinar_time' => 'required|date_format:H:i',
             'duration_minutes' => 'required|integer|min:15|max:480',
             'meeting_provider' => 'required|in:agora,daily',
@@ -257,13 +289,24 @@ class WebinarManagementController extends Controller
             'price' => 'nullable|required_if:is_paid,1|numeric|min:1|max:99999999.99',
             'plan_ids' => 'nullable|required_if:access_type,specific_plans|array|min:1',
             'plan_ids.*' => 'string|max:50',
-            'status' => 'required|in:draft,published,cancelled',
+            'status' => 'required|in:scheduled,published,cancelled,draft',
         ]);
 
         if (! ($this->providerStatuses()[$data['meeting_provider']] ?? false)) {
             throw ValidationException::withMessages([
                 'meeting_provider' => str($data['meeting_provider'])->headline().' is not working because its server credentials are missing.',
             ]);
+        }
+
+        $data['starts_at'] = Carbon::createFromFormat('!Y-m-d H:i', $data['webinar_date'].' '.$data['webinar_time'], config('app.webinar_timezone'))
+            ->setTimezone(config('app.timezone'));
+        unset($data['webinar_date'], $data['webinar_time']);
+        $data['scheduled_for_later'] = $data['status'] === 'scheduled';
+        if ($data['scheduled_for_later']) {
+            if (! $data['starts_at']->isFuture()) {
+                throw ValidationException::withMessages(['webinar_date' => 'Choose a future date and time to schedule this webinar.']);
+            }
+            $data['status'] = 'published';
         }
 
         return $data;

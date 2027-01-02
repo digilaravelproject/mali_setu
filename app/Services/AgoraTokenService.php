@@ -40,7 +40,9 @@ class AgoraTokenService
             'token' => RtcToken::buildTokenWithUserAccount($client, $agoraUser),
             'expires_in' => $expiresIn,
             'role' => $isHost ? 'host' : 'participant',
-            'display_name' => $user->name,
+            'display_name' => $isHost && $webinar->host_name ? $webinar->host_name : $user->name,
+            'host_name' => $webinar->host_name,
+            'host_details' => $webinar->host_details,
         ];
     }
 }

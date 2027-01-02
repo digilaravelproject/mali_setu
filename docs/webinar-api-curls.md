@@ -78,14 +78,18 @@ curl --request GET "{{base_url}}/api/webinars?search=business&per_page=12&page=1
   --header "Accept: application/json"
 ```
 
-Optional status filters are `upcoming` and `completed`:
+Optional status filters include `upcoming`, `live` and `completed`.
 
 ```bash
 curl --request GET "{{base_url}}/api/webinars?status=upcoming&search=growth" \
   --header "Accept: application/json"
 ```
 
-## Upcoming three webinars directly
+## Upcoming webinars
+
+Schedule for Later publishes an upcoming listing immediately. Joining stays disabled until the scheduled time. This endpoint returns all upcoming sessions in chronological order. The banner continues to show only the next three.
+
+Webinar objects include nullable host_name and host_details fields and a scheduled_for_later flag. The status field indicates publication and webinar_status indicates upcoming, live or completed.
 
 ```bash
 curl --request GET "{{base_url}}/api/webinars/upcoming" \
